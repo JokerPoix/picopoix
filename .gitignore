@@ -1,10 +1,27 @@
-
-###> symfony/framework-bundle ###
+### Symfony ###
+/vendor/
+/var/
+/public/bundles/
+/public/assets/
 /.env.local
 /.env.local.php
 /.env.*.local
 /config/secrets/prod/prod.decrypt.private.php
-/public/bundles/
-/var/
-/vendor/
-###< symfony/framework-bundle ###
+
+### IDE ###
+/.idea/
+/.vscode/
+
+### Docker ###
+/compose.override.yaml
+
+### Node.js ###
+/node_modules/
+
+### Tests ###
+/.phpunit.cache/
+/.phpunit.result.cache
+
+### OS ###
+.DS_Store
+Thumbs.db
