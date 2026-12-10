@@ -1,0 +1,13 @@
+name: picopoix
+
+services:
+    php:
+        build:
+            context: .
+            dockerfile: Dockerfile
+        working_dir: /app
+        ports:
+            - "127.0.0.1:8000:8000"
+        volumes:
+            - .:/app
+        command: php -S 0.0.0.0:8000 -t public router.php
