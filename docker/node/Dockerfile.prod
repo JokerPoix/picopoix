@@ -1,0 +1,27 @@
+FROM node:24-bookworm-slim AS modules
+WORKDIR /workspace
+RUN npm install --global pnpm@10.34.10
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY apps/frontend/package.json apps/frontend/
+
+FROM modules AS build
+RUN pnpm install --frozen-lockfile
+COPY apps/frontend/ apps/frontend/
+ARG VITE_UMAMI_WEBSITE_ID
+ENV VITE_UMAMI_URL=https://stats.picopoix.fr
+RUN pnpm build
+
+FROM modules AS production-deps
+RUN pnpm install --prod --frozen-lockfile
+
+FROM node:24-bookworm-slim
+LABEL org.opencontainers.image.source="https://github.com/JokerPoix/picopoix"
+ENV NODE_ENV=production
+WORKDIR /workspace/apps/frontend
+COPY --from=production-deps /workspace/node_modules /workspace/node_modules
+COPY --from=production-deps /workspace/apps/frontend/node_modules ./node_modules
+COPY --from=build /workspace/apps/frontend/dist ./dist
+COPY apps/frontend/server.mjs ./
+USER node
+EXPOSE 3000
+CMD ["node", "server.mjs"]

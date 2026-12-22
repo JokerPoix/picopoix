@@ -1,0 +1,41 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import server from "../dist/server/server.js";
+
+const healthRequest = () => new Request("http://localhost:3000/api/health");
+
+test("le backoffice utilise uniquement l’origine configurée et ne met rien en cache", async () => {
+  const response = await server.fetch(
+    new Request("http://localhost:3000/admin?next=https://example.com/"),
+  );
+  const origin = process.env.VITE_UMAMI_URL;
+  assert.equal(response.status, origin ? 302 : 503);
+  assert.equal(response.headers.get("location"), origin ? new URL(origin).origin : null);
+  assert.equal(response.headers.get("cache-control"), "no-store");
+});
+
+test("le rendu HTML initial contient la page PicoPoix", async () => {
+  const page = await server.fetch(
+    new Request("http://localhost:3000/", { headers: { Accept: "text/html" } }),
+  );
+  assert.equal(page.status, 200);
+  assert.match(await page.text(), /Prestations informatiques/);
+});
+
+test("le serveur compilé joint Symfony sur le réseau Docker", async () => {
+  const response = await server.fetch(healthRequest());
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { status: "ok", service: "picopoix-backend" });
+});
+
+test("le serveur compilé renvoie un 503 si Symfony est inaccessible", async (t) => {
+  const original = process.env.BACKEND_URL;
+  t.after(() => {
+    if (original === undefined) delete process.env.BACKEND_URL;
+    else process.env.BACKEND_URL = original;
+  });
+  process.env.BACKEND_URL = "http://127.0.0.1:65534";
+  const response = await server.fetch(healthRequest());
+  assert.equal(response.status, 503);
+  assert.deepEqual(await response.json(), { status: "unavailable" });
+});

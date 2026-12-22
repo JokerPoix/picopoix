@@ -1,0 +1,10 @@
+[Unit]
+Description=Sauvegarde PostgreSQL de PicoPoix
+After=docker.service network-online.target
+Requires=docker.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/picopoix
+ExecStart=/bin/bash /opt/picopoix/scripts/backup.sh
+UMask=0077

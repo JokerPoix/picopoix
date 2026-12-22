@@ -1,0 +1,124 @@
+name: picopoix-prod
+
+x-runtime: &runtime
+  restart: unless-stopped
+  security_opt:
+    - no-new-privileges:true
+  logging:
+    driver: local
+    options:
+      max-size: "10m"
+      max-file: "3"
+
+services:
+  caddy:
+    <<: *runtime
+    mem_limit: 192m
+    image: caddy:2-alpine
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./docker/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    environment:
+      UMAMI_READY: ${UMAMI_READY:-0}
+    depends_on:
+      frontend:
+        condition: service_healthy
+    networks: [web, stats]
+
+  frontend:
+    <<: *runtime
+    mem_limit: 768m
+    image: ${FRONTEND_IMAGE:-picopoix-frontend:unconfigured}
+    init: true
+    environment:
+      BACKEND_URL: http://backend:8080
+      NODE_OPTIONS: --max-old-space-size=512
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1))"]
+      interval: 20s
+      start_period: 30s
+      timeout: 6s
+      retries: 3
+    networks: [web]
+
+  backend:
+    <<: *runtime
+    mem_limit: 512m
+    image: ${BACKEND_IMAGE:-picopoix-backend:unconfigured}
+    environment:
+      APP_SECRET: ${APP_SECRET:?APP_SECRET absent}
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(file_get_contents('http://127.0.0.1:8080/api/health') === false ? 1 : 0);"]
+      interval: 20s
+      start_period: 30s
+      timeout: 5s
+      retries: 3
+    networks: [web]
+
+  umami-db:
+    <<: *runtime
+    mem_limit: 640m
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: umami
+      POSTGRES_USER: umami
+      POSTGRES_PASSWORD: ${UMAMI_DB_PASSWORD:?Mot de passe PostgreSQL absent}
+    volumes:
+      - umami_data:/var/lib/postgresql/data
+    networks: [database]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "umami", "-d", "umami"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  umami:
+    <<: *runtime
+    mem_limit: 960m
+    image: ghcr.io/umami-software/umami:3.5.1
+    init: true
+    environment:
+      DATABASE_URL: postgresql://umami:${UMAMI_DB_PASSWORD:?}@umami-db:5432/${UMAMI_DATABASE:-umami}
+      APP_SECRET: ${UMAMI_APP_SECRET:?Secret Umami absent}
+      TWO_FACTOR_ENCRYPTION_KEY: ${UMAMI_2FA_KEY:?Clé 2FA absente}
+      DISABLE_TELEMETRY: "1"
+    depends_on:
+      umami-db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:3000/api/heartbeat"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+    networks: [stats, database]
+
+  umami-setup:
+    profiles: [setup]
+    image: node:24-bookworm-slim
+    working_dir: /setup
+    volumes:
+      - ./docker/umami/setup.mjs:/setup/setup.mjs:ro
+      - ./state/umami:/setup/.local
+    environment:
+      UMAMI_DOMAIN: picopoix.fr
+      UMAMI_URL: https://stats.picopoix.fr
+    entrypoint: ["node", "setup.mjs", "provision"]
+    networks: [stats]
+
+networks:
+  web:
+  stats:
+  database:
+    internal: true
+
+volumes:
+  caddy_data:
+  caddy_config:
+  umami_data:

@@ -1,0 +1,29 @@
+FROM php:8.4-apache AS runtime
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libicu-dev libzip-dev \
+    && docker-php-ext-install intl zip opcache \
+    && apt-get purge -y libicu-dev libzip-dev \
+    && rm -rf /var/lib/apt/lists/* \
+    && cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
+    && printf 'expose_php=Off\nopcache.validate_timestamps=0\n' > "$PHP_INI_DIR/conf.d/picopoix.ini" \
+    && echo 'Listen 8080' > /etc/apache2/ports.conf \
+    && mkdir -p /var/run/apache2 /var/lock/apache2 \
+    && chown www-data:www-data /var/run/apache2 /var/lock/apache2
+COPY docker/php/production.conf /etc/apache2/sites-available/000-default.conf
+WORKDIR /app
+ENV APP_ENV=prod APP_DEBUG=0 APP_SHARE_DIR=var/share DEFAULT_URI=https://picopoix.fr
+
+FROM runtime AS build
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+ENV COMPOSER_ALLOW_SUPERUSER=1
+COPY apps/backend/ ./
+RUN touch .env && composer install --no-dev --no-scripts --no-interaction --prefer-dist --classmap-authoritative \
+    && composer check-platform-reqs --no-dev
+
+FROM runtime
+LABEL org.opencontainers.image.source="https://github.com/JokerPoix/picopoix"
+COPY --from=build /app/ /app/
+RUN mkdir -p var && chown -R www-data:www-data var
+USER www-data
+EXPOSE 8080
+CMD ["apache2-foreground"]

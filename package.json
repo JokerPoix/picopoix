@@ -1,0 +1,17 @@
+{
+  "name": "picopoix",
+  "private": true,
+  "packageManager": "pnpm@10.34.10",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "dev": "pnpm --filter @picopoix/frontend dev",
+    "build": "pnpm --filter @picopoix/frontend build",
+    "typecheck": "pnpm --filter @picopoix/frontend typecheck",
+    "lint": "pnpm --filter @picopoix/frontend lint",
+    "format": "pnpm --filter @picopoix/frontend format",
+    "format:check": "pnpm --filter @picopoix/frontend format:check",
+    "test": "pnpm --filter @picopoix/frontend test",
+    "test:integration": "pnpm --filter @picopoix/frontend test:integration",
+    "check": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm test"
+  }
+}

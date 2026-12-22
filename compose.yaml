@@ -1,13 +1,88 @@
 name: picopoix
 
 services:
-    php:
-        build:
-            context: .
-            dockerfile: Dockerfile
-        working_dir: /app
-        ports:
-            - "127.0.0.1:8000:8000"
-        volumes:
-            - .:/app
-        command: php -S 0.0.0.0:8000 -t public router.php
+  backend:
+    build: ./docker/php
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - ./apps/backend:/app
+    command:
+      - sh
+      - -ec
+      - |
+        if [ ! -f vendor/autoload_runtime.php ]; then
+          composer install --no-interaction --prefer-dist
+        fi
+        exec php -S 0.0.0.0:8000 -t public router.php
+
+  frontend:
+    build: ./docker/node
+    env_file:
+      - path: ./docker/umami/.local/site.env
+        required: false
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      BACKEND_URL: http://backend:8000
+      VITE_USE_POLLING: "true"
+    volumes:
+      - ./package.json:/workspace/package.json:ro
+      - ./pnpm-workspace.yaml:/workspace/pnpm-workspace.yaml:ro
+      - ./pnpm-lock.yaml:/workspace/pnpm-lock.yaml:ro
+      - ./apps/frontend:/workspace/apps/frontend
+      - workspace_modules:/workspace/node_modules
+      - frontend_modules:/workspace/apps/frontend/node_modules
+    command: sh -ec "pnpm install --frozen-lockfile && exec pnpm dev --host 0.0.0.0"
+
+  umami-db:
+    profiles: [analytics]
+    image: postgres:16-alpine
+    env_file: ./docker/umami/.local/db.env
+    environment:
+      POSTGRES_DB: umami
+      POSTGRES_USER: umami
+    networks: [analytics]
+    volumes:
+      - umami_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "umami", "-d", "umami"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+
+  umami:
+    profiles: [analytics]
+    image: ghcr.io/umami-software/umami:3.5.1
+    init: true
+    env_file: ./docker/umami/.local/umami.env
+    environment:
+      DISABLE_TELEMETRY: "1"
+    ports:
+      - "127.0.0.1:3001:3000"
+    networks: [analytics]
+    depends_on:
+      umami-db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:3000/api/heartbeat"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  umami-setup:
+    profiles: [setup]
+    image: node:24-bookworm-slim
+    working_dir: /setup
+    volumes:
+      - ./docker/umami:/setup
+    networks: [analytics]
+    entrypoint: ["node", "setup.mjs"]
+
+networks:
+  analytics:
+
+volumes:
+  workspace_modules:
+  frontend_modules:
+  umami_data:

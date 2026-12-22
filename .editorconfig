@@ -10,8 +10,14 @@ indent_style = space
 insert_final_newline = true
 trim_trailing_whitespace = true
 
-[{compose.yaml,compose.*.yaml}]
+[{*.yaml,*.yml,*.ts,*.tsx,*.mjs,*.sh,*.css,package.json,tsconfig.json,biome.json}]
 indent_size = 2
+
+[Caddyfile]
+indent_style = tab
+
+[apps/backend/**/*.yaml]
+indent_size = 4
 
 [*.md]
 trim_trailing_whitespace = false

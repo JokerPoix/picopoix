@@ -1,0 +1,85 @@
+name: PicoPoix CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - run: bash scripts/check-release.sh
+
+      - name: Construire les images de développement
+        run: |
+          docker compose config --quiet
+          docker compose build
+
+      - name: Tester le déploiement et le retour arrière sans publier
+        run: |
+          for script in scripts/*.sh; do bash -n "$script"; done
+          bash scripts/test-deploy.sh
+
+      - name: Installer et vérifier Symfony
+        run: |
+          docker compose run --rm backend composer install --prefer-dist --no-interaction --no-progress
+          docker compose up -d backend
+          docker compose exec -T backend composer validate --strict --no-check-publish
+          docker compose exec -T backend php bin/console lint:yaml config
+          docker compose exec -T backend php bin/console lint:container
+          docker compose exec -T backend php bin/phpunit
+          curl --fail --silent --show-error --retry 5 --retry-connrefused http://127.0.0.1:8000/api/health
+
+      - name: Vérifier le frontend et sa connexion à Symfony
+        run: |
+          docker compose run --rm frontend sh -ec '
+            pnpm install --frozen-lockfile
+            pnpm check
+            pnpm build
+            pnpm test:integration
+          '
+          git diff --exit-code -- apps/frontend/src/routeTree.gen.ts
+
+      - name: Contrôler les dépendances
+        run: |
+          docker compose exec -T backend composer audit
+          docker compose run --rm frontend pnpm audit
+
+      - name: Afficher les journaux en cas d’échec
+        if: failure()
+        run: docker compose logs --tail=80
+
+      - name: Arrêter les services
+        if: always()
+        run: docker compose down
+
+  rehearsal:
+    needs: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      SITE_ID: 11111111-1111-4111-8111-111111111111
+      FRONTEND_IMAGE: picopoix-frontend:ci
+      BACKEND_IMAGE: picopoix-backend:ci
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: bash scripts/build-and-test.sh
+
+  production:
+    needs: rehearsal
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.PRODUCTION_ENABLED == 'true'
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/deploy.yml

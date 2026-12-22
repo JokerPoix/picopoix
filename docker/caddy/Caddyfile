@@ -1,0 +1,36 @@
+{
+	servers {
+		protocols h1 h2
+	}
+}
+
+{$WWW_ADDRESS:www.picopoix.fr} {
+	redir https://picopoix.fr{uri} permanent
+}
+
+{$SITE_ADDRESS:picopoix.fr} {
+	encode zstd gzip
+	header {
+		-Server
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		X-Frame-Options DENY
+	}
+	handle /api/health {
+		reverse_proxy frontend:3000
+	}
+	@api path /api /api/*
+	handle @api {
+		reverse_proxy backend:8080
+	}
+	handle {
+		reverse_proxy frontend:3000
+	}
+}
+
+{$STATS_ADDRESS:stats.picopoix.fr} {
+	@locked expression `"{$UMAMI_READY:0}" != "1"`
+	respond @locked 503
+	header X-Robots-Tag "noindex, nofollow"
+	reverse_proxy umami:3000
+}

@@ -1,12 +1,12 @@
 ### Symfony ###
-/vendor/
-/var/
-/public/bundles/
-/public/assets/
-/.env.local
-/.env.local.php
-/.env.*.local
-/config/secrets/prod/prod.decrypt.private.php
+/apps/backend/vendor/
+/apps/backend/var/
+/apps/backend/public/bundles/
+/apps/backend/public/assets/
+/apps/backend/.env.local
+/apps/backend/.env.local.php
+/apps/backend/.env.*.local
+/apps/backend/config/secrets/prod/prod.decrypt.private.php
 
 ### IDE ###
 /.idea/
@@ -14,13 +14,37 @@
 
 ### Docker ###
 /compose.override.yaml
+/docker/umami/.local/
+/.env
+/.env.production
+/.env.production.*
+!/.env.production.example
+/state/
+/.production.lock
+/backups/
+/apps/frontend/.env.production
+/apps/frontend/.env.development
+*.dump
+*.dump.sha256
+*.pem
+*.key
+/restic.env
+/picopoix-actions
+/picopoix-infra.tar
 
 ### Node.js ###
-/node_modules/
+node_modules/
+.pnpm-store/
+/apps/frontend/dist/
+/apps/frontend/.tanstack/
+/apps/frontend/.output/
+/apps/frontend/.env
+/apps/frontend/.env.local
+/apps/frontend/.env.*.local
 
 ### Tests ###
-/.phpunit.cache/
-/.phpunit.result.cache
+/apps/backend/.phpunit.cache/
+/apps/backend/.phpunit.result.cache
 
 ### OS ###
 .DS_Store

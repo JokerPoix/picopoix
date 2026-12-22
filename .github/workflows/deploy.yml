@@ -1,0 +1,83 @@
+name: Production PicoPoix
+
+on:
+  workflow_call:
+
+concurrency:
+  group: picopoix-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      frontend: ${{ steps.push.outputs.frontend }}
+      backend: ${{ steps.push.outputs.backend }}
+    env:
+      SITE_ID: ${{ vars.UMAMI_WEBSITE_ID }}
+      FRONTEND_IMAGE: ghcr.io/jokerpoix/picopoix-frontend:${{ github.sha }}
+      BACKEND_IMAGE: ghcr.io/jokerpoix/picopoix-backend:${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Compiler et tester les images à publier
+        run: bash scripts/build-and-test.sh
+
+      - name: Publier les images testées
+        id: push
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          printf '%s' "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          trap 'docker logout ghcr.io' EXIT
+          publish() {
+            local name="$1" image="$2" digest
+            docker push "$image" | tee "$RUNNER_TEMP/$name.log"
+            digest=$(awk '/digest: sha256:/ {print $3}' "$RUNNER_TEMP/$name.log" | tail -1)
+            [[ "$digest" =~ ^sha256:[a-f0-9]{64}$ ]]
+            echo "$name=$digest" >> "$GITHUB_OUTPUT"
+          }
+          publish frontend "$FRONTEND_IMAGE"
+          publish backend "$BACKEND_IMAGE"
+
+  deploy:
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    environment: production
+    steps:
+      - name: Vérifier que le commit est toujours en tête de main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
+
+      - name: Déployer les deux digests par une clé SSH dédiée
+        shell: bash
+        env:
+          HOST: ${{ secrets.PROD_HOST }}
+          KNOWN_HOSTS: ${{ secrets.PROD_KNOWN_HOSTS }}
+          DEPLOY_KEY: ${{ secrets.PROD_SSH_KEY }}
+          FRONTEND: ${{ needs.publish.outputs.frontend }}
+          BACKEND: ${{ needs.publish.outputs.backend }}
+          SITE_ID: ${{ vars.UMAMI_WEBSITE_ID }}
+        run: |
+          umask 077
+          dir=$(mktemp -d)
+          trap 'rm -f "$dir/key" "$dir/known_hosts"' EXIT
+          [[ $HOST =~ ^[a-zA-Z0-9][a-zA-Z0-9.-]+$ ]]
+          printf '%s\n' "$DEPLOY_KEY" > "$dir/key"
+          printf '%s\n' "$KNOWN_HOSTS" > "$dir/known_hosts"
+          printf '%s %s %s %s\n' "$GITHUB_SHA" "$FRONTEND" "$BACKEND" "$SITE_ID" |
+            ssh -T -i "$dir/key" -o BatchMode=yes -o IdentitiesOnly=yes -o ConnectTimeout=15 \
+              -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$dir/known_hosts" "deploy@$HOST"
