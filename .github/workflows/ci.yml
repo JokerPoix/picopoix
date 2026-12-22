@@ -83,3 +83,7 @@ jobs:
       contents: read
       packages: write
     uses: ./.github/workflows/deploy.yml
+    secrets:
+      PROD_HOST: ${{ secrets.PROD_HOST }}
+      PROD_KNOWN_HOSTS: ${{ secrets.PROD_KNOWN_HOSTS }}
+      PROD_SSH_KEY: ${{ secrets.PROD_SSH_KEY }}
