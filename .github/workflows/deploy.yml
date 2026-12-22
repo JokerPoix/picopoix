@@ -2,6 +2,13 @@ name: Production PicoPoix
 
 on:
   workflow_call:
+    secrets:
+      PROD_HOST:
+        required: true
+      PROD_KNOWN_HOSTS:
+        required: true
+      PROD_SSH_KEY:
+        required: true
 
 concurrency:
   group: picopoix-production
@@ -72,6 +79,7 @@ jobs:
           BACKEND: ${{ needs.publish.outputs.backend }}
           SITE_ID: ${{ vars.UMAMI_WEBSITE_ID }}
         run: |
+          : "${HOST:?PROD_HOST absent}" "${KNOWN_HOSTS:?PROD_KNOWN_HOSTS absent}" "${DEPLOY_KEY:?PROD_SSH_KEY absent}"
           umask 077
           dir=$(mktemp -d)
           trap 'rm -f "$dir/key" "$dir/known_hosts"' EXIT
