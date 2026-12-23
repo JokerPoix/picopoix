@@ -1,6 +1,6 @@
 # PicoPoix
 
-Ce monorepo contient le site de PicoPoix dans `apps/frontend` et l’API métier Symfony dans `apps/backend`. Le site affiche une page d’attente et vérifie que l’API répond.
+Ce monorepo contient le site de PicoPoix dans `apps/frontend` et l’API métier Symfony dans `apps/backend`.
 
 ## Démarrer en local
 
@@ -14,12 +14,12 @@ Le premier démarrage télécharge les images et les dépendances. Les services 
 
 | Adresse | Résultat attendu |
 | --- | --- |
-| [Site PicoPoix](http://127.0.0.1:3000/) | Page d’accueil avec l’indicateur « API en ligne » |
+| [Site PicoPoix](http://127.0.0.1:3000/) | Page d’accueil avec la mascotte animée |
 | [État via TanStack Start](http://127.0.0.1:3000/api/health) | Réponse JSON vérifiée par le frontend |
 | [État direct de Symfony](http://127.0.0.1:8000/api/health) | `{"status":"ok","service":"picopoix-backend"}` |
 | [Ancienne route Symfony](http://127.0.0.1:8000/home) | `{"service":"PicoPoix"}` |
 
-Si l’indicateur affiche « API indisponible », ouvrir d’abord l’adresse directe de Symfony, puis celle de TanStack Start. Le bouton de l’indicateur relance la vérification. Pour suivre le démarrage ou diagnostiquer une erreur, utiliser `docker compose logs -f backend frontend`.
+Pour vérifier l’API, ouvrir d’abord l’adresse directe de Symfony, puis celle de TanStack Start. Pour suivre le démarrage ou diagnostiquer une erreur, utiliser `docker compose logs -f backend frontend`.
 
 Pour arrêter les services et conserver les volumes de dépendances, utiliser `docker compose down`.
 

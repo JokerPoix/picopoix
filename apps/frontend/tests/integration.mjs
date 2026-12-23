@@ -19,7 +19,17 @@ test("le rendu HTML initial contient la page PicoPoix", async () => {
     new Request("http://localhost:3000/", { headers: { Accept: "text/html" } }),
   );
   assert.equal(page.status, 200);
-  assert.match(await page.text(), /Prestations informatiques/);
+  const html = await page.text();
+  assert.match(html, /<h1>Vos solutions .*digitales,.*<\/h1>/);
+  assert.match(
+    html,
+    /<p class="intro">De l’audit de vos besoins .*TPE\set\sPME de Montpellier\.<\/p>/,
+  );
+  assert.match(html, /Parlons de votre projet/);
+  assert.match(html, /<g id="mascot"/);
+  assert.match(html, /<pattern id="halftone"/);
+  assert.doesNotMatch(html, /\/home\/mascotte\.webp/);
+  assert.match(html, /aria-label="Reprendre les animations"/);
 });
 
 test("le serveur compilé joint Symfony sur le réseau Docker", async () => {
