@@ -2,12 +2,14 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { AnalyticsConsent } from "../components/AnalyticsConsent";
 import { Orbit } from "../components/Orbit";
+import { Welcome, welcomeScript } from "../components/Welcome";
 
 const introduction =
   "De l’audit de vos besoins à l’installation de votre matériel, jusqu’à l’automatisation et l’IA, j’accompagne les TPE et PME de Montpellier.";
 
 export const Route = createFileRoute("/")({
   head: () => ({ meta: [{ name: "description", content: introduction }] }),
+  scripts: () => [{ children: welcomeScript }],
   component: Home,
 });
 
@@ -94,6 +96,7 @@ function Home() {
           </button>
         </div>
       </main>
+      <Welcome />
 
       <dialog ref={dialog} aria-labelledby="panel-title" onClose={() => setPanel(null)}>
         <h2 id="panel-title">{panel}</h2>

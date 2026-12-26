@@ -1,12 +1,17 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Mascot } from "./Mascot";
+import { StarBurst } from "./StarBurst";
 
 export function Orbit({ paused }: { paused: boolean }) {
   const scene = useRef<SVGSVGElement>(null);
+  const [burst, setBurst] = useState(0);
 
   useEffect(() => {
     const svg = scene.current;
-    if (!svg || paused) return;
+    if (!svg || paused) {
+      setBurst(0);
+      return;
+    }
 
     const follow = (event: PointerEvent) => {
       const bounds = svg.getBoundingClientRect();
@@ -18,9 +23,16 @@ export function Orbit({ paused }: { paused: boolean }) {
       svg.style.setProperty("--look-y", `${(y * 23) / distance}px`);
     };
 
+    function explode(event: MouseEvent) {
+      if (event.target instanceof Element && event.target.closest("#welcome, .pause")) return;
+      setBurst((count) => count + 1);
+    }
+
+    window.addEventListener("click", explode, true);
     window.addEventListener("pointermove", follow);
     window.addEventListener("pointerdown", follow);
     return () => {
+      window.removeEventListener("click", explode, true);
       window.removeEventListener("pointermove", follow);
       window.removeEventListener("pointerdown", follow);
     };
@@ -62,6 +74,11 @@ export function Orbit({ paused }: { paused: boolean }) {
         <circle r="244" fill="currentColor" />
 
         <Mascot />
+        {!paused && burst > 0 && (
+          <g transform="translate(131 -132)">
+            <StarBurst key={burst} />
+          </g>
+        )}
       </g>
     </svg>
   );

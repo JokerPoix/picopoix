@@ -27,6 +27,9 @@ test("le rendu HTML initial contient la page PicoPoix", async () => {
   );
   assert.match(html, /Parlons de votre projet/);
   assert.match(html, /<g id="mascot"/);
+  assert.match(html, /<dialog id="welcome"[^>]*>/);
+  assert.doesNotMatch(html, /<dialog id="welcome"[^>]*\bopen\b/);
+  assert.match(html, /href="#mascot-head"/);
   assert.match(html, /<pattern id="halftone"/);
   assert.doesNotMatch(html, /\/home\/mascotte\.webp/);
   assert.match(html, /aria-label="Reprendre les animations"/);
