@@ -44,6 +44,7 @@ jobs:
           docker compose run --rm frontend sh -ec '
             pnpm install --frozen-lockfile
             pnpm check
+            export UMAMI_DISABLED=1
             export VITE_UMAMI_URL=https://stats.example.org
             export VITE_UMAMI_WEBSITE_ID=11111111-1111-4111-8111-111111111111
             pnpm build

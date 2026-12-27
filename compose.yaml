@@ -17,6 +17,7 @@ services:
         exec php -S 0.0.0.0:8000 -t public router.php
 
   frontend:
+    networks: [default, audience]
     build: ./docker/node
     env_file:
       - path: ./docker/umami/.local/site.env
@@ -60,7 +61,7 @@ services:
       DISABLE_TELEMETRY: "1"
     ports:
       - "127.0.0.1:3001:3000"
-    networks: [analytics]
+    networks: [analytics, audience]
     depends_on:
       umami-db:
         condition: service_healthy
@@ -81,6 +82,8 @@ services:
 
 networks:
   analytics:
+  audience:
+    internal: true
 
 volumes:
   workspace_modules:

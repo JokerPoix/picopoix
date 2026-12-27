@@ -61,4 +61,4 @@ Les plafonds provisoires totalisent 3 072 Mio pour les services permanents (Cadd
 
 Le profil Compose `analytics` ajoute [Umami](umami.md) sur le port local 3001. Sa base PostgreSQL reste sur le réseau Docker dédié. Les comptes Umami servent uniquement à consulter les statistiques. Symfony ne reçoit ni les identifiants du backoffice ni les données de navigation.
 
-Après consentement, le navigateur envoie une vue de l’accueil à l’API de collecte d’Umami. La route serveur `/admin` redirige vers l’interface privée sans charger le composant de mesure. Le frontend connaît uniquement l’origine publique d’Umami et l’identifiant du site.
+Le serveur TanStack additionne les chargements HTML de l’accueil et transmet les vues par lots à Umami via le réseau Docker interne `audience`. Le navigateur ne contacte pas le collecteur. La route `/admin` redirige vers l’interface privée. Voir [le fonctionnement de la mesure](umami.md).

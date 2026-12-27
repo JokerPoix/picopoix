@@ -1,5 +1,8 @@
 # Surcharge utilisée uniquement dans un projet Docker jetable.
 services:
+  frontend:
+    environment:
+      UMAMI_DISABLED: "1"
   caddy:
     ports: !override
       - "127.0.0.1::80"

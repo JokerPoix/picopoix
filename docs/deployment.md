@@ -151,7 +151,7 @@ curl.exe -sS -D - -o NUL https://picopoix.fr/admin
 curl.exe -fsS https://stats.picopoix.fr/api/heartbeat
 ```
 
-Attendre un statut `ok` pour `picopoix-backend` et des redirections vers le domaine principal puis vers Umami. Se connecter via `/admin` avec le compte `admin`, changer le mot de passe initial et activer la double authentification. Après vérification du nouvel accès, supprimer le fichier du mot de passe initial devenu inutile. Tester l’accueil en navigation privée, d’abord avec refus de la mesure puis après consentement.
+Attendre un statut `ok` pour `picopoix-backend` et des redirections vers le domaine principal puis vers Umami. Se connecter via `/admin` avec le compte `admin`, changer le mot de passe initial et activer la double authentification. Après vérification du nouvel accès, supprimer le fichier du mot de passe initial devenu inutile. Vérifier en navigation privée que le chargement de l’accueil ne déclenche aucun appel navigateur à Umami. Contrôler le compteur de pages vues après le changement de minute et tester les exclusions sur une instance isolée. Voir [les règles de conservation](umami.md#conservation).
 
 ## 6. Exploiter et revenir en arrière
 

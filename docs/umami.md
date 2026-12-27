@@ -8,7 +8,7 @@ Pour `stats.picopoix.fr`, suivre le [guide de production](deployment.md). Le VPS
 2. Ouvrir [le backoffice](http://127.0.0.1:3000/admin) ou [Umami directement](http://127.0.0.1:3001).
 3. Utiliser le compte `admin`. Le mot de passe initial de cette installation locale se trouve dans `docker/umami/.local/admin-password.txt`. Ouvrir ce fichier dans l’éditeur sans le partager.
 4. Choisir un mot de passe personnel dans Umami et l’enregistrer dans un gestionnaire de mots de passe. Le fichier initial ne sera plus valable après cette modification. Il pourra alors être supprimé. La clé de chiffrement nécessaire à la double authentification est déjà configurée.
-5. Sélectionner **PicoPoix** puis la période à consulter. Le tableau de bord affiche notamment les visiteurs, les visites, les pages vues et les sites référents.
+5. Sélectionner **PicoPoix** puis la période à consulter. Consulter **Pages vues** pour `/`. Les visiteurs uniques, sessions, appareils et pays reflètent le serveur de collecte et ne décrivent pas les internautes.
 
 Le site créé est réservé au développement. Les visites de test peuvent apparaître dans ses statistiques.
 
@@ -29,11 +29,15 @@ En cas d’erreur, examiner `docker compose --profile analytics ps` et `docker c
 
 ## Confidentialité et fonctionnement
 
-La page d’accueil affiche deux choix de même importance. Aucun appel de mesure ne part avant acceptation. Le refus et l’accord sont mémorisés pendant 180 jours dans le stockage local du navigateur. Le bouton **Mes choix de confidentialité** permet de modifier le choix. Si le stockage local est bloqué, le choix vaut uniquement pour la page en cours.
+Le serveur TanStack compte les réponses HTML 200 aux navigations GET vers `/`, rechargements compris. Les transitions internes sans requête HTML ne comptent pas. Certains robots peuvent compter. Les préchargements signalés, les appels API et les requêtes avec `DNT: 1` ou `Sec-GPC: 1` sont exclus.
 
-En cas d’accord, le navigateur envoie une vue de `/` à [l’API de collecte d’Umami](https://umami.is/docs/api/sending-stats). Le contenu comprend le domaine, le chemin, un titre fixe, l’identifiant du site et, si elle existe, l’origine du site référent externe. Les paramètres d’URL, les fragments, les cookies et les identifiants de compte sont exclus de cet envoi. Comme pour toute requête HTTP, le serveur reçoit aussi des informations réseau et des en-têtes du navigateur.
+Le navigateur ne contacte plus Umami. L’ancien choix local `picopoix.analytics.v1` n’est plus consulté. Le suivi individuel a été retiré pour tout le monde. Le compteur ne conserve qu’un entier en mémoire jusqu’au changement de minute ou jusqu’à 500 vues. Il envoie des événements identiques à [l’API par lots](https://docs.umami.is/docs/api/sending-stats) via l’origine HTTPS configurée en production. En développement avec une origine HTTP locale, il utilise le réseau Docker interne `audience`. La variable serveur `UMAMI_DISABLED=1` coupe les envois durant les tests des images et de la CI. Le domaine et l’agent utilisateur sont fixes. Aucun en-tête du visiteur, paramètre ou référent n’est transmis. Umami date les vues à la réception. Des vues peuvent être perdues lors d’un redémarrage ou d’une indisponibilité. Un démarrage local sans le profil analytics peut donc produire un avertissement si le site est configuré.
 
-Seul l’accueil est actuellement mesuré. Les contrôles de disponibilité, les appels API et le backoffice sont exclus. En ajoutant des pages publiques, étendre explicitement la liste des chemins mesurés et ses tests dans `apps/frontend`. Retirer son accord bloque les envois suivants et laisse les visites déjà enregistrées dans les rapports.
+Le lien **Confidentialité** décrit cette mesure et les signaux d’opposition. Les anciens enregistrements collectés avec accord restent distincts par période. Consigner la date de bascule et ne plus exploiter les métriques individuelles pour la nouvelle période.
+
+### Conservation
+
+Le compteur en mémoire expire à chaque lot. Les vues dans PostgreSQL et les anciennes statistiques ne sont pas effacées par cette mise à jour. Fixer et documenter une durée de conservation avant mise en production, prévoir la purge périodique dans Umami et vérifier aussi les sauvegardes. Une revue mensuelle avec une cible de 12 mois pour les statistiques est proposée. Cette cible n’est pas appliquée automatiquement.
 
 ## Données et déploiement
 
