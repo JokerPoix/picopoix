@@ -1,14 +1,14 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { AnalyticsConsent } from "./AnalyticsConsent";
 import { Orbit } from "./Orbit";
 import { Preferences, usePreferences } from "./Preferences";
+import { Wake } from "./Wake";
 import { Welcome } from "./Welcome";
 
 export const introduction =
   "De l’audit de vos besoins à l’installation de votre matériel, jusqu’à l’automatisation et l’IA, j’accompagne les TPE et PME de Montpellier.";
 
-type Panel = "Accessibilité" | "Services" | "Le studio" | "Votre projet";
+type Panel = "Confidentialité" | "Accessibilité" | "Services" | "Le studio" | "Votre projet";
 
 export function Site({ missing = false }: { missing?: boolean }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -17,7 +17,35 @@ export function Site({ missing = false }: { missing?: boolean }) {
   const { settings, paused } = preferences;
 
   useEffect(() => {
-    if (panel) dialog.current?.showModal();
+    const modal = dialog.current;
+    if (!panel || !modal) return;
+    modal.showModal();
+    if (typeof modal.closedBy === "string") return;
+
+    // Compatibilité avec les navigateurs sans fermeture native au clic extérieur.
+    function outside(event: MouseEvent) {
+      if (!modal || event.target !== modal) return false;
+      const { left, right, top, bottom } = modal.getBoundingClientRect();
+      return (
+        event.clientX < left ||
+        event.clientX > right ||
+        event.clientY < top ||
+        event.clientY > bottom
+      );
+    }
+    let startedOutside = false;
+    const start = (event: PointerEvent) => {
+      startedOutside = outside(event);
+    };
+    const dismiss = (event: MouseEvent) => {
+      if (startedOutside && outside(event)) modal.close();
+    };
+    modal.addEventListener("pointerdown", start);
+    modal.addEventListener("click", dismiss);
+    return () => {
+      modal.removeEventListener("pointerdown", start);
+      modal.removeEventListener("click", dismiss);
+    };
   }, [panel]);
 
   return (
@@ -31,6 +59,9 @@ export function Site({ missing = false }: { missing?: boolean }) {
     >
       {missing && <title>Page introuvable — PicoPoix</title>}
       {!missing && <Welcome />}
+      {!missing && !paused && !panel && !settings.contrast && !preferences.system.contrast && (
+        <Wake />
+      )}
       <a className="skip" href="#contenu">
         Aller au contenu principal
       </a>
@@ -102,7 +133,12 @@ export function Site({ missing = false }: { missing?: boolean }) {
         </main>
       </div>
 
-      <dialog ref={dialog} aria-labelledby="panel-title" onClose={() => setPanel(null)}>
+      <dialog
+        ref={dialog}
+        closedby="any"
+        aria-labelledby="panel-title"
+        onClose={() => setPanel(null)}
+      >
         <h2 id="panel-title">{panel}</h2>
         <form method="dialog">
           <button className="close" type="submit" aria-label="Fermer">
@@ -110,6 +146,16 @@ export function Site({ missing = false }: { missing?: boolean }) {
           </button>
         </form>
         {panel === "Accessibilité" && <Preferences {...preferences} />}
+        {panel === "Confidentialité" && (
+          <>
+            <p>
+              PicoPoix compte les vues de l’accueil sans cookie de suivi ni identifiant. Umami ne
+              reçoit pas votre adresse IP.
+            </p>
+            <p>Pour ne pas être compté, activez Global Privacy Control ou Do Not Track.</p>
+            <p>Vos réglages d’accessibilité et d’animation restent sur votre appareil.</p>
+          </>
+        )}
         {panel === "Services" && (
           <>
             <p>
@@ -146,7 +192,14 @@ export function Site({ missing = false }: { missing?: boolean }) {
         </div>
       </dialog>
       <footer>
-        <AnalyticsConsent />
+        <button
+          className="privacy"
+          type="button"
+          aria-haspopup="dialog"
+          onClick={() => setPanel("Confidentialité")}
+        >
+          Confidentialité
+        </button>
       </footer>
     </div>
   );

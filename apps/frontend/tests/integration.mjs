@@ -34,6 +34,8 @@ test("le rendu HTML initial contient la page PicoPoix", async () => {
   assert.doesNotMatch(html, /\/home\/mascotte\.webp/);
   assert.match(html, /href="#contenu"/);
   assert.match(html, /Accessibilité/);
+  assert.match(html, /Confidentialité/);
+  assert.doesNotMatch(html, /picopoix\.analytics|Mes choix de confidentialité|\/api\/(send|batch)/);
   assert.doesNotMatch(html, /class="pause"/);
 });
 

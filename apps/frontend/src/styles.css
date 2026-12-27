@@ -58,7 +58,22 @@ button:where(:hover) {
   outline-offset: 4px;
 }
 
+.wake {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: -1;
+}
+@media (forced-colors: active), (prefers-reduced-motion: reduce) {
+  .wake {
+    display: none;
+  }
+}
+
 .site {
+  isolation: isolate;
   background: var(--ink);
   color: var(--cream);
   font-size: calc(1rem * var(--zoom));
@@ -460,7 +475,7 @@ dialog:has(.preferences) .close {
   --cream: white;
   --gold: #ffd633;
 }
-[data-contrast="true"] :is(button, textarea, header, .consent) {
+[data-contrast="true"] :is(button, textarea, header) {
   border: 2px solid currentColor;
 }
 [data-simple="true"],
@@ -518,51 +533,12 @@ footer {
   grid-template-columns: minmax(0, 1fr);
 }
 
-.privacy,
-.consent {
+.privacy {
   margin: 0 1rem 1rem;
   min-width: 0;
-}
-
-.privacy {
   text-decoration: underline;
   text-underline-offset: 0.2em;
   font-size: 0.85em;
-  min-height: 44px;
-}
-
-.consent {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1rem;
-  align-items: center;
-  justify-content: center;
-  padding: 1.15rem 1.35rem;
-  border: 1px solid #ffedd54d;
-  border-radius: 1rem;
-  font-size: 0.9em;
-  line-height: 1.5;
-  max-width: 46rem;
-}
-
-.consent p {
-  margin: 0.25rem 0 0;
-  max-width: 55ch;
-}
-
-.consent-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem;
-  justify-content: center;
-}
-
-.consent button {
-  max-width: 100%;
-  padding: 0.5rem 1rem;
-  border: 1px solid var(--gold);
-  border-radius: 1.5rem;
-  font-weight: 700;
   min-height: 44px;
 }
 
@@ -572,25 +548,10 @@ footer {
     grid-template-rows: 1fr auto;
     min-height: 100svh;
   }
-  /* Réserver la place de l’en-tête et du bandeau sans limiter la hauteur du texte. */
+  /* Réserver la place de l’en-tête et du pied de page sans limiter la hauteur du texte. */
   .orbit {
     max-height: max(240px, calc(82svh - 104px));
     justify-self: center;
-  }
-  .consent {
-    width: min(96%, 62rem);
-    max-width: none;
-    margin: 0 0 0.6rem;
-    gap: 0.75rem;
-    padding: 0.5rem 1rem;
-    line-height: 1.3;
-  }
-  .consent > div:first-child {
-    flex: 1 1 22rem;
-  }
-  .consent p {
-    display: inline;
-    margin-left: 0.4em;
   }
   .privacy {
     margin-bottom: 0.3rem;
