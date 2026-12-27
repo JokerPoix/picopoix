@@ -32,7 +32,9 @@ test("le rendu HTML initial contient la page PicoPoix", async () => {
   assert.match(html, /href="#mascot-head"/);
   assert.match(html, /<pattern id="halftone"/);
   assert.doesNotMatch(html, /\/home\/mascotte\.webp/);
-  assert.match(html, /aria-label="Reprendre les animations"/);
+  assert.match(html, /href="#contenu"/);
+  assert.match(html, /Accessibilité/);
+  assert.doesNotMatch(html, /class="pause"/);
 });
 
 test("le serveur compilé joint Symfony sur le réseau Docker", async () => {
