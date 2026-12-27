@@ -1,3 +1,4 @@
+import { preferencesKey } from "./Preferences";
 import { StarBurst } from "./StarBurst";
 
 // Exécuté dès que le HTML est disponible, avant l’hydratation de React.
@@ -7,6 +8,7 @@ export const welcomeScript = `
   const motion = matchMedia("(prefers-reduced-motion: reduce)")
   if (!dialog || motion.matches) return
   try {
+    if (JSON.parse(localStorage.getItem("${preferencesKey}") ?? "null")?.static === true) return
     const key = "picopoix.welcome"
     if (sessionStorage.getItem(key)) return
     sessionStorage.setItem(key, "seen")

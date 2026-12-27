@@ -15,6 +15,12 @@ const config = getAnalyticsConfig(
 export function AnalyticsConsent() {
   const [choice, setChoice] = useState<Preference | null>();
   const [editing, setEditing] = useState(false);
+  const action = useRef<HTMLButtonElement>(null);
+  const restore = useRef(false);
+  useEffect(() => {
+    if (restore.current) action.current?.focus();
+    restore.current = false;
+  });
   const recorded = useRef(false);
 
   useEffect(() => {
@@ -45,6 +51,7 @@ export function AnalyticsConsent() {
     } catch {
       // Si le stockage est bloqué, le choix reste valable pour cette page.
     }
+    restore.current = true;
     setChoice(next);
     setEditing(false);
   }
@@ -52,7 +59,15 @@ export function AnalyticsConsent() {
   if (!config || choice === undefined) return null;
   if (choice && !editing) {
     return (
-      <button type="button" className="privacy" onClick={() => setEditing(true)}>
+      <button
+        type="button"
+        ref={action}
+        className="privacy"
+        onClick={() => {
+          restore.current = true;
+          setEditing(true);
+        }}
+      >
         Mes choix de confidentialité
       </button>
     );
@@ -68,7 +83,7 @@ export function AnalyticsConsent() {
         {choice && <p>Choix actuel : {choice === "accepted" ? "accepté" : "refusé"}.</p>}
       </div>
       <div className="consent-actions">
-        <button type="button" onClick={() => choose("declined")}>
+        <button type="button" ref={action} onClick={() => choose("declined")}>
           Refuser
         </button>
         <button type="button" onClick={() => choose("accepted")}>

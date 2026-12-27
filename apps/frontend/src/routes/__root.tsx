@@ -1,6 +1,13 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
-import { useState } from "react";
+import {
+  createRootRoute,
+  HeadContent,
+  Outlet,
+  Scripts,
+  useRouterState,
+} from "@tanstack/react-router";
+import { useEffect, useRef, useState } from "react";
+import { Site } from "../components/Site";
 import stylesheet from "../styles.css?url";
 
 export const Route = createRootRoute({
@@ -8,17 +15,24 @@ export const Route = createRootRoute({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "PicoPoix — Vos solutions digitales" },
     ],
     links: [
       { rel: "stylesheet", href: stylesheet },
       { rel: "icon", href: "/pico.svg", type: "image/svg+xml" },
     ],
   }),
-  component: Root,
+  shellComponent: Root,
+  component: Outlet,
+  notFoundComponent: () => <Site missing />,
 });
 
-function Root() {
+function Root({ children }: { children: React.ReactNode }) {
+  const path = useRouterState({ select: (state) => state.resolvedLocation?.pathname });
+  const previous = useRef(path);
+  useEffect(() => {
+    if (previous.current && previous.current !== path) document.getElementById("contenu")?.focus();
+    previous.current = path;
+  }, [path]);
   const [client] = useState(() => new QueryClient());
   return (
     <html lang="fr">
@@ -26,9 +40,7 @@ function Root() {
         <HeadContent />
       </head>
       <body>
-        <QueryClientProvider client={client}>
-          <Outlet />
-        </QueryClientProvider>
+        <QueryClientProvider client={client}>{children}</QueryClientProvider>
         <Scripts />
       </body>
     </html>
