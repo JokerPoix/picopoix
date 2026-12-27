@@ -18,7 +18,7 @@ export const Route = createRootRoute({
     ],
     links: [
       { rel: "stylesheet", href: stylesheet },
-      { rel: "icon", href: "/pico.svg", type: "image/svg+xml" },
+      { rel: "icon", href: "/pico.svg?v=2", type: "image/svg+xml" },
     ],
   }),
   shellComponent: Root,

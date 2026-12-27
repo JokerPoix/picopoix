@@ -83,7 +83,6 @@ button:where(:hover) {
   container-type: inline-size;
   width: min(100%, max(800px, 160svh));
   margin: auto;
-  min-height: 100svh;
   display: grid;
   align-content: center;
   --margin: 5.5556%;
@@ -97,7 +96,7 @@ nav {
 }
 header {
   margin-inline: var(--margin);
-  min-height: 9.375cqw;
+  min-height: 8cqw;
   padding-block: 0.5em;
   border-bottom: 1px solid #ffedd52e;
   justify-content: space-between;
@@ -146,11 +145,10 @@ nav button {
 main {
   display: grid;
   grid-template-columns: minmax(0, 49%) minmax(0, 51%);
-  padding: 2.7cqw 2.08cqw 5cqw var(--margin);
-  min-height: 53.125cqw;
+  padding: 1.5cqw 2.08cqw 1.5cqw var(--margin);
   justify-items: start;
   align-content: center;
-  row-gap: 3cqw;
+  row-gap: 2cqw;
 }
 main:focus-visible {
   outline-offset: -4px;
@@ -267,6 +265,7 @@ h1 em {
 
 @media (max-width: 799px) {
   .hero {
+    min-height: 100svh;
     width: min(100%, 530px);
     text-align: center;
     --margin: 5.1163%;
@@ -354,6 +353,12 @@ dialog .cta {
   padding: 14px 20px;
 }
 
+.preferences .cta {
+  margin-top: 8px;
+  min-height: 44px;
+  padding: 8px 16px;
+}
+
 .hero .cta:hover {
   background: var(--cream);
   color: var(--ink);
@@ -381,7 +386,6 @@ textarea::placeholder {
 }
 dialog button:where(:hover) {
   color: var(--ink);
-  text-decoration: underline;
 }
 .close:hover {
   background: var(--gold);
@@ -393,16 +397,36 @@ dialog button:where(:hover) {
   padding-left: 0.5em;
   margin-bottom: 1em;
 }
+dialog[open]:has(.preferences) {
+  display: flex;
+  flex-direction: column;
+  width: min(24em, 94vw);
+  max-width: min(100vw - 28px, 36rem);
+  max-height: 90dvh;
+  padding: clamp(12px, 3dvh, 22px) 10px;
+}
+dialog:has(.preferences) h2 {
+  margin: 0 46px 8px 12px;
+  font-size: clamp(1em, 7vw, 1.5em);
+}
+dialog:has(.preferences) .close {
+  top: 10px;
+  right: 10px;
+}
 .preferences {
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #796548 transparent;
+  overscroll-behavior: contain;
+  padding: 6px 12px;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 0.5em;
+  grid-auto-rows: max-content;
 }
 .preferences label {
   display: flex;
   align-items: center;
   gap: 0.65em;
-  min-height: 44px;
   cursor: pointer;
 }
 .preferences input {
@@ -419,11 +443,17 @@ dialog button:where(:hover) {
 }
 .preferences input[type="range"] {
   width: 100%;
-  height: 36px;
+  height: 32px;
+  margin-bottom: 4px;
 }
 .preferences label:has(input) {
   border-top: 1px solid #0004;
-  padding-top: 0.45em;
+  min-height: 44px;
+  padding-block: 4px;
+}
+.preferences [role="status"]:not(:empty) {
+  text-align: center;
+  margin-top: 6px;
 }
 [data-contrast="true"] {
   --ink: black;
@@ -534,6 +564,37 @@ footer {
   border-radius: 1.5rem;
   font-weight: 700;
   min-height: 44px;
+}
+
+@media (min-width: 800px) {
+  .site {
+    display: grid;
+    grid-template-rows: 1fr auto;
+    min-height: 100svh;
+  }
+  /* Réserver la place de l’en-tête et du bandeau sans limiter la hauteur du texte. */
+  .orbit {
+    max-height: max(240px, calc(82svh - 104px));
+    justify-self: center;
+  }
+  .consent {
+    width: min(96%, 62rem);
+    max-width: none;
+    margin: 0 0 0.6rem;
+    gap: 0.75rem;
+    padding: 0.5rem 1rem;
+    line-height: 1.3;
+  }
+  .consent > div:first-child {
+    flex: 1 1 22rem;
+  }
+  .consent p {
+    display: inline;
+    margin-left: 0.4em;
+  }
+  .privacy {
+    margin-bottom: 0.3rem;
+  }
 }
 
 /* Les étoiles partent du poing ou du centre de l’intro. */

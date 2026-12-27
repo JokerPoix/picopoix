@@ -38,6 +38,21 @@ async function audit(state) {
   assert.deepEqual(overflow, [], `${state} ${overflow}`);
   console.log("OK", state);
 }
+async function checkDesktopFit() {
+  const initial = page.viewportSize();
+  for (const [width, height] of [
+    [800, 480],
+    [1280, 575],
+    [1366, 625],
+    [1536, 730],
+    [1920, 920],
+  ]) {
+    await page.setViewportSize({ width, height });
+    const excess = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+    assert.equal(excess, 0, `Défilement vertical à ${width} × ${height}`);
+  }
+  await page.setViewportSize(initial);
+}
 async function focused(locator) {
   assert.ok(await locator.evaluate((el) => el === document.activeElement), String(locator));
 }
@@ -46,6 +61,7 @@ try {
   await page.locator("#welcome[open]").waitFor({ state: "detached" });
   await page.locator('[data-paused="false"]').waitFor();
   await audit("Accueil");
+  await checkDesktopFit();
   await key("Tab");
   await focused(page.locator(".skip"));
   await key("Enter");
@@ -70,11 +86,26 @@ try {
       await focused(button(name));
     }
   }
+  for (const [width, height] of [
+    [680, 470],
+    [320, 568],
+    [1366, 625],
+  ]) {
+    await page.setViewportSize({ width, height });
+    for (const selector of ["dialog[open]", ".preferences"]) {
+      const overflow = await page
+        .locator(selector)
+        .evaluate((el) => el.scrollHeight - el.clientHeight);
+      assert.equal(overflow, 0, `Panneau à ${width} × ${height} : ${selector}`);
+    }
+  }
   await page.locator("#size").press("End");
   for (const box of await page.getByRole("checkbox").all()) await box.check();
   await audit("Préférences à 200 % sur ordinateur");
   await page.setViewportSize({ width: 320, height: 640 });
   await audit("Panneau à 200 %");
+  await button("Réinitialiser").focus();
+  assert.ok(await button("Fermer").evaluate((el) => el.getBoundingClientRect().top >= 0));
   await key("Escape");
   await page.evaluate(() => sessionStorage.clear());
   await page.reload();
@@ -90,8 +121,10 @@ try {
   if (process.env.CI || (await button("Refuser").count())) {
     await button("Refuser").click();
     await focused(button("Mes choix"));
+    await checkDesktopFit();
     await button("Mes choix").click();
     await focused(button("Refuser"));
+    await checkDesktopFit();
     await audit("Consentement");
   }
   await page.emulateMedia({ reducedMotion: "reduce" });
