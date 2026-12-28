@@ -7,7 +7,7 @@ export const services = [
     description:
       "Identifions ensemble vos besoins, les limites de vos équipements et les dépenses que vous pourriez éviter.",
     example:
-      "Avant de renouveler un parc, je compare le coût des mises à niveau à celui du remplacement. Vous savez quels achats prévoir en premier.",
+      "Avant de renouveler un parc, nous comparons le coût des mises à niveau à celui du remplacement. Vous savez quels achats prévoir en premier.",
     details: [
       "Audit des besoins informatiques.",
       "Inventaire du matériel et des logiciels.",
@@ -28,7 +28,7 @@ export const services = [
     description:
       "Des équipements adaptés et entretenus pour travailler dans de bonnes conditions au quotidien.",
     example:
-      "Un poste ralentit votre équipe ? Je vérifie son état, puis je prépare la remise en service et la reprise de vos fichiers pour limiter les interruptions.",
+      "Un poste ralentit votre équipe ? Nous vérifions son état, puis nous préparons la remise en service et la reprise de vos fichiers pour limiter les interruptions.",
     details: [
       "Conseil à l’achat de matériel informatique.",
       "Sélection d’équipements neufs ou reconditionnés.",
@@ -48,7 +48,7 @@ export const services = [
     title: "Développement web & logiciel",
     headline: "Des outils conçus autour de votre métier.",
     description:
-      "De votre présence en ligne à vos applications internes, je développe des solutions adaptées à votre activité.",
+      "De votre présence en ligne à vos applications internes, PicoPoix développe des solutions adaptées à votre activité.",
     example:
       "Pour un cabinet, un espace client peut réunir les demandes et les pièces à fournir. Chacun retrouve le fil du dossier sans fouiller dans ses e-mails.",
     details: [
@@ -72,7 +72,7 @@ export const services = [
     description:
       "Identifions les tâches qui peuvent être automatisées pour simplifier votre quotidien.",
     example:
-      "Je peux relier votre boîte de réception à votre outil de gestion pour préclasser les factures. Vous gardez la main sur leur validation.",
+      "Nous pouvons relier votre boîte de réception à votre outil de gestion pour préclasser les factures. Vous gardez la main sur leur validation.",
     details: [
       "Analyse des processus métier.",
       "Automatisation des tâches répétitives.",
@@ -94,7 +94,7 @@ export const services = [
     description:
       "Organisez vos outils, vos fichiers et vos ressources informatiques pour faciliter le travail de vos équipes.",
     example:
-      "Si vos équipes travaillent sur plusieurs sites, je peux organiser un accès commun aux dossiers pour que chacun dispose de la bonne version.",
+      "Si vos équipes travaillent sur plusieurs sites, nous pouvons organiser un accès commun aux dossiers pour que chacun dispose de la bonne version.",
     details: [
       "Installation et configuration de serveurs.",
       "Hébergement et déploiement d’applications.",
@@ -136,49 +136,49 @@ export type Service = (typeof services)[number];
 export const problems = [
   {
     id: "lenteur",
-    question: "Mes ordinateurs sont de plus en plus lents.",
+    question: "Nos ordinateurs sont de plus en plus lents.",
     answer:
       "Un diagnostic permet de déterminer si une optimisation, une évolution matérielle ou un remplacement est pertinent.",
     service: "materiel",
   },
   {
     id: "couts",
-    question: "Je dépense trop en informatique.",
+    question: "Nous dépensons trop en informatique.",
     answer:
       "L’analyse de votre matériel, de vos licences et de vos abonnements permet d’identifier les investissements utiles et les dépenses évitables.",
     service: "audit",
   },
   {
     id: "repetition",
-    question: "Je perds du temps avec des tâches répétitives.",
+    question: "Nous perdons du temps avec des tâches répétitives.",
     answer:
       "Certaines opérations de classement, de saisie et de traitement documentaire peuvent être automatisées.",
     service: "automatisation",
   },
   {
     id: "outils",
-    question: "Mes outils ne sont pas adaptés à mon activité.",
+    question: "Nos outils ne sont pas adaptés à notre activité.",
     answer:
       "Un outil métier personnalisé peut simplifier vos processus et améliorer la circulation de l’information.",
     service: "developpement",
   },
   {
     id: "modernisation",
-    question: "Je souhaite moderniser mon entreprise.",
+    question: "Nous souhaitons moderniser notre entreprise.",
     answer:
       "Un état des lieux et une feuille de route permettent de faire évoluer votre informatique progressivement.",
     service: "audit",
   },
   {
     id: "perte",
-    question: "Je crains de perdre mes données.",
+    question: "Nous craignons de perdre nos données.",
     answer:
       "Une stratégie de sauvegarde accompagnée de tests de restauration permet de mieux anticiper les incidents.",
     service: "securite",
   },
   {
     id: "visibilite",
-    question: "Je souhaite améliorer ma visibilité sur Internet.",
+    question: "Nous souhaitons améliorer notre visibilité sur Internet.",
     answer:
       "Un site professionnel, rapide et adapté à vos clients constitue une base pour développer votre présence en ligne.",
     service: "developpement",
@@ -193,26 +193,26 @@ export const steps = [
   {
     title: "Comprendre",
     image: "/mascottes/01-comprendre.webp",
-    body: "Je prends le temps de comprendre votre activité, vos habitudes de travail et vos difficultés.",
+    body: "Nous prenons le temps de comprendre votre activité, vos habitudes de travail et vos difficultés.",
   },
   {
     title: "Analyser",
     image: "/mascottes/02-analyser.webp",
-    body: "J’identifie les points d’amélioration et les solutions compatibles avec votre environnement.",
+    body: "Nous identifions les points d’amélioration et les solutions compatibles avec votre environnement.",
   },
   {
     title: "Proposer",
     image: "/mascottes/03-proposer.webp",
-    body: "Je vous présente des recommandations claires, priorisées et adaptées à votre budget.",
+    body: "Nous vous présentons nos recommandations par ordre de priorité, en tenant compte de votre budget.",
   },
   {
     title: "Mettre en place",
     image: "/mascottes/04-mettre-en-place.webp",
-    body: "J’installe, développe ou configure les solutions retenues en limitant les perturbations de votre activité.",
+    body: "Nous installons, développons ou configurons les solutions retenues en limitant les perturbations de votre activité.",
   },
   {
     title: "Accompagner",
     image: "/mascottes/04-mettre-en-place.webp",
-    body: "Je vous accompagne dans la prise en main, la maintenance et l’évolution de vos outils.",
+    body: "Nous vous accompagnons dans la prise en main, la maintenance et l’évolution de vos outils.",
   },
 ];

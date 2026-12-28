@@ -6,8 +6,6 @@
       top: 0;
       z-index: 1;
       background: var(--ink);
-      margin-inline: 0;
-      padding-inline: var(--gutter);
     }
     .solutions :where(button, h2, a, summary) {
       scroll-margin-top: var(--s144);
@@ -73,7 +71,7 @@
   padding-top: clamp(var(--s34), 4.4cqw, var(--s89));
 }
 .overview h1 {
-  font-size: calc(clamp(var(--s34), 5.65cqw, var(--s89)) * var(--zoom));
+  font-size: calc(clamp(var(--s34), 5.65cqw, var(--title-limit)) * var(--zoom));
   line-height: 1.07;
 }
 .overview em,
@@ -84,6 +82,44 @@
   grid-area: auto;
   width: 100%;
   max-height: none;
+}
+@container (width >= 53em) {
+  .overview {
+    --art-height: max(15rem, 100svh - var(--header-height) - 2 * var(--s34));
+    min-height: calc(100svh - var(--header-height));
+    padding-block: var(--s34);
+  }
+  .overview > .orbit {
+    max-height: var(--art-height);
+  }
+  .solutions > .overview + .offers {
+    margin-top: 0;
+  }
+}
+@media (height < 48rem) {
+  @container (width >= 53em) {
+    .overview {
+      --art-height: 65svh;
+      padding-block: var(--s21);
+    }
+    .overview h1 {
+      font-size: calc(clamp(var(--s34), 5.65cqw, 10svh) * var(--zoom));
+    }
+  }
+}
+@media (height < 30rem) {
+  @container (width >= 53em) {
+    .overview {
+      padding-block: var(--s8);
+    }
+    .overview .overline {
+      margin-bottom: var(--s5);
+    }
+    .overview h1 + p,
+    .overview .choices {
+      margin-top: var(--s8);
+    }
+  }
 }
 .overline {
   font-weight: bold;
@@ -127,7 +163,7 @@
 .questions {
   grid-template-columns: var(--narrow) var(--wide);
 }
-.offer,
+.card,
 .details,
 .closing {
   padding: var(--block);
@@ -152,7 +188,7 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
-.offer {
+.card {
   position: relative;
   display: grid;
   grid-row: span 3;
@@ -162,11 +198,11 @@
   border-color: color-mix(in srgb, currentColor 18%, transparent);
   background: #19191a;
 }
-.offer h3 {
+.card h3 {
   font-size: calc(clamp(var(--s21), 1.85cqw, 1.875rem) * var(--zoom));
   text-wrap: balance;
 }
-.offer :where(h3) + p {
+.card :where(h3) + p {
   margin: 0;
   color: color-mix(in srgb, var(--cream) 81%, transparent);
   line-height: 1.45;
@@ -236,11 +272,11 @@
   outline: 2px solid currentColor;
   outline-offset: var(--s3);
 }
-.offer:where(:hover, :focus-within, :has([aria-expanded="true"])) {
+.card:where(:hover, :focus-within, :has([aria-expanded="true"])) {
   background: var(--gold);
   color: var(--ink);
 }
-.offer:where(:hover, :focus-within, :has([aria-expanded="true"])) :is(.tool, p) {
+.card:where(:hover, :focus-within, :has([aria-expanded="true"])) :is(.tool, p, small) {
   color: var(--ink);
 }
 .offer:where(:hover, :focus-within, :has([aria-expanded="true"])) span {
@@ -465,7 +501,7 @@ section.details summary {
 .hero .closing .cta:focus-visible {
   outline-color: var(--ink);
 }
-[data-contrast="true"] .offer {
+[data-contrast="true"] .card {
   border: 2px solid;
 }
 @container (width < 74em) {
@@ -552,14 +588,14 @@ section.details summary {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  [data-paused="false"] .offer,
-  [data-paused="false"] .offer :where(.tool, span, p) {
+  [data-paused="false"] .card,
+  [data-paused="false"] .card :where(.tool, span, p, small) {
     transition:
       background-color 0.24s,
       color 0.24s,
       transform 0.24s;
   }
-  [data-paused="false"] .offer:is(:hover, :focus-within) {
+  [data-paused="false"] .card:is(:hover, :focus-within) {
     transform: translateY(-4px);
   }
   [data-paused="false"] .offer:is(:hover, :focus-within) .tool {

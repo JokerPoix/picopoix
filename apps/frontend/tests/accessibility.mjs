@@ -44,10 +44,24 @@ async function audit(state) {
 }
 async function checkLayout() {
   const initial = page.viewportSize();
+  const solutions = await browser.newPage();
+  await solutions.goto(new URL("/solutions", page.url()).href);
+  await solutions.evaluate(() => document.fonts.ready);
+  const headerBoxes = (tab) =>
+    tab.locator("header, header > *, nav > *").evaluateAll((elements) =>
+      elements.map((el) => {
+        const { x, y, width, height } = el.getBoundingClientRect();
+        return [x, y, width, height];
+      }),
+    );
   for (const [width, height] of [
     [375, 812],
     [768, 1024],
     [800, 480],
+    [915, 412],
+    [1891, 897],
+    [2384, 1110],
+    [3440, 1440],
     [1024, 768],
     [1440, 900],
     [1920, 1080],
@@ -57,9 +71,14 @@ async function checkLayout() {
     [1920, 920],
   ]) {
     await page.setViewportSize({ width, height });
+    await solutions.setViewportSize({ width, height });
+    assert.deepEqual(await headerBoxes(solutions), await headerBoxes(page), `En-tête à ${width}px`);
     const excess = await page.evaluate(() => {
       const root = document.documentElement;
-      return Math.max(root.scrollHeight - innerHeight, root.scrollWidth - innerWidth);
+      return Math.max(
+        root.scrollHeight - innerHeight,
+        root.scrollWidth - document.body.clientWidth,
+      );
     });
     assert.equal(excess, 0, `Débordement à ${width} × ${height}`);
     const bounds = await page.evaluate(() => {
@@ -69,6 +88,9 @@ async function checkLayout() {
         text = rect(".intro"),
         action = rect(".project");
       return (
+        (innerWidth < 800 ||
+          (rect("header").top === 0 &&
+            Math.abs(rect("main").width - Math.min(document.body.clientWidth * 0.9, 2560)) < 1)) &&
         rect(".logo").width >= 89 &&
         title.bottom <= text.top &&
         text.bottom <= action.top &&
@@ -82,6 +104,7 @@ async function checkLayout() {
     });
     assert.ok(bounds, `Alignement ou cible interactive à ${width} px`);
   }
+  await solutions.close();
   await page.setViewportSize(initial);
 }
 async function focused(locator) {
@@ -119,7 +142,7 @@ try {
   await audit("Projet en erreur");
   await key("Escape");
   await focused(button("Parlons"));
-  for (const name of ["Contact", "À propos", "Accessibilité"]) {
+  for (const name of ["Contact", "Accessibilité"]) {
     await button(name).click();
     await button("Fermer").waitFor();
     await audit(name);
@@ -183,8 +206,38 @@ try {
   await page.emulateMedia({ forcedColors: "active" });
   await audit("Couleurs forcées");
   await page.emulateMedia({ forcedColors: "none" });
-  await button("À propos").click();
-  await page.getByText("Découvrir l’audit").click();
+  await page.getByRole("link", { name: "Les coulisses" }).click();
+  await focused(page.locator("main"));
+  assert.equal(await page.locator("nav [aria-current]").innerText(), "Les coulisses");
+  await audit("Les coulisses");
+  const download = page.waitForEvent("download");
+  const cvLinks = page.locator("a[download]");
+  assert.equal(await cvLinks.count(), 2);
+  assert.equal(
+    await cvLinks.first().getAttribute("href"),
+    await cvLinks.last().getAttribute("href"),
+  );
+  await cvLinks.first().click();
+  const cv = await download;
+  assert.equal(cv.suggestedFilename(), "CV-Raphael-Hauteville.pdf");
+  assert.equal(await cv.failure(), null);
+  await page.getByText("Mon parcours ↓").click();
+  await page.waitForURL("**/a-propos#parcours");
+  assert.equal(await page.locator("details[open]").count(), 1);
+  await page.locator("summary").nth(1).press("Enter");
+  assert.equal(await page.locator("details[open]").count(), 2);
+  await button("Parlons").click();
+  await button("Fermer").waitFor();
+  await key("Escape");
+  await focused(button("Parlons"));
+  await button("Accessibilité").click();
+  await page.locator("#size").press("End");
+  await key("Escape");
+  await audit("Les coulisses à 200 %");
+  await button("Accessibilité").click();
+  await button("Réinitialiser").click();
+  await key("Escape");
+  await page.goto("/solutions#audit");
   await page.locator("#detail-audit").waitFor();
   await focused(page.locator("#audit"));
   await page.locator('nav a[href="/"]').click();
@@ -221,7 +274,9 @@ try {
   await page.locator("#detail-audit").waitFor({ state: "hidden" });
   for (const width of [320, 375, 390, 768, 1024, 1440, 1920]) {
     await page.setViewportSize({ width, height: 900 });
-    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+    assert.ok(
+      await page.evaluate(() => document.documentElement.scrollWidth <= document.body.clientWidth),
+    );
     if (width <= 390) {
       const offset = await page.locator(".choices").evaluate((group) => {
         const center = (el) => {
@@ -231,6 +286,20 @@ try {
         return center(group.querySelector("button")) - center(group.querySelector("a"));
       });
       assert.ok(Math.abs(offset) < 1, `Centrage des actions à ${width}px`);
+    }
+    if (width >= 1024) {
+      const intro = await page.locator(".overview").evaluate((section) => {
+        const rect = section.getBoundingClientRect();
+        return {
+          width: rect.width / innerWidth,
+          end: rect.bottom + scrollY,
+          actions: section.querySelector(".choices").getBoundingClientRect().bottom + scrollY,
+        };
+      });
+      assert.ok(
+        intro.width >= 0.85 && intro.end >= 899 && intro.actions <= 900,
+        `Intro à ${width}px`,
+      );
     }
     const columns = width >= 1024 ? 3 : width >= 768 ? 2 : 1;
     const boxes = await page.locator(".offer").evaluateAll((cards) =>
@@ -326,7 +395,7 @@ try {
       await panel.waitFor({ state: "hidden" });
     }
   }
-  await page.getByText("Découvrir mes solutions").click();
+  await page.getByText("Découvrir nos solutions").click();
   await page.waitForURL("**/solutions#prestations");
   await page.locator("#audit").press("Enter");
   await page.locator("#detail-audit").waitFor();

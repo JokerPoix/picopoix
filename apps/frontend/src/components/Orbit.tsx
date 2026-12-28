@@ -41,6 +41,23 @@ export function Orbit({ paused }: { paused: boolean }) {
 
   return (
     <svg ref={scene} className="orbit" viewBox="0 0 700 600" aria-hidden="true">
+      <OrbitDecor />
+      <g transform="translate(350 300)">
+        <circle r="244" fill="currentColor" />
+        <Mascot />
+        {!paused && burst > 0 && (
+          <g transform="translate(131 -132)">
+            <StarBurst key={burst} />
+          </g>
+        )}
+      </g>
+    </svg>
+  );
+}
+
+export function OrbitDecor() {
+  return (
+    <>
       <defs>
         <pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse" x="2" y="15">
           <circle cx="8" cy="8" r="1.3" fill="currentColor" opacity=".47" />
@@ -72,15 +89,7 @@ export function Orbit({ paused }: { paused: boolean }) {
             <circle cx="-4" cy="-4" r="2.7" fill="#fffa" />
           </g>
         </g>
-        <circle r="244" fill="currentColor" />
-
-        <Mascot />
-        {!paused && burst > 0 && (
-          <g transform="translate(131 -132)">
-            <StarBurst key={burst} />
-          </g>
-        )}
       </g>
-    </svg>
+    </>
   );
 }

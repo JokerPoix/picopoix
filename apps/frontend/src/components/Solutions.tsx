@@ -96,14 +96,14 @@ export function Solutions({ paused, contact }: { paused: boolean; contact: Conta
             L’informatique qui <em>grandit avec vous.</em>
           </h1>
           <p>
-            Du choix de vos équipements à la création de vos outils numériques, je vous accompagne
-            dans l’évolution de votre informatique, selon vos besoins et votre budget.
+            Du choix de vos équipements à la création de vos outils numériques, nous vous
+            accompagnons dans l’évolution de votre informatique, selon vos besoins et votre budget.
           </p>
           <div className="choices">
             <button type="button" className="cta" aria-haspopup="dialog" onClick={() => discuss()}>
               Parlons de vos besoins ↗
             </button>
-            <a href="#prestations">Découvrir mes solutions ↓</a>
+            <a href="#prestations">Découvrir nos solutions ↓</a>
           </div>
         </div>
         <Orbit paused={paused} />
@@ -223,8 +223,8 @@ function Offers({ contact, paused }: { contact: Contact; paused: boolean }) {
         De quoi avez-vous <em>besoin ?</em>
       </h2>
       <p>
-        J’accompagne les TPE, PME, indépendants et professions libérales à Montpellier et dans
-        l’Hérault.
+        PicoPoix accompagne les TPE, PME, indépendants et professions libérales à Montpellier et
+        dans l’Hérault.
       </p>
       <div className="offer-grid">
         {services.map((service) => {
@@ -239,7 +239,7 @@ function Offers({ contact, paused }: { contact: Contact; paused: boolean }) {
           );
           return (
             <Fragment key={id}>
-              <article className="offer">
+              <article className="card offer">
                 <div className="offer-art">
                   <Tool id={id} />
                 </div>

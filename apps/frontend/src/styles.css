@@ -91,7 +91,8 @@ button:where(:hover) {
   --body: clamp(1rem, 0.75rem + min(0.5vw, 0.8svh), 1.125rem);
   --lead: clamp(1rem, 0.9rem + 0.5cqw, var(--s21));
   --block: clamp(var(--s21), 2.5cqw, var(--s34));
-  --gutter: clamp(var(--s21), 6.18cqw, var(--s89));
+  --gutter: 5cqw;
+  --title-limit: max(var(--s89), min(4.75cqw, 11svh));
   display: grid;
   grid-template-rows: 1fr auto;
   grid-template-columns: minmax(0, 1fr);
@@ -116,8 +117,11 @@ button:where(:hover) {
 
 .hero {
   container-type: inline-size;
-  width: min(100%, max(50rem, 161.8svh), 105rem);
-  margin: auto;
+  width: min(100%, calc(160rem / 0.9));
+  margin-inline: auto;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  grid-template-columns: minmax(0, 1fr);
 }
 header,
 main {
@@ -196,7 +200,7 @@ button,
   width: var(--target);
   padding: 0;
 }
-@container (width < 38em) {
+@container (width < 40em) {
   header {
     grid-template-columns: minmax(0, 1fr) auto;
   }
@@ -212,6 +216,7 @@ button,
 }
 /* Deux masses de poids comparable : préserver la place du titre et de l’orbite. */
 main:where(:not(.solutions)) {
+  align-content: center;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   padding-block: clamp(var(--s13), 3svh, var(--s55));
   gap: var(--block);
@@ -227,7 +232,7 @@ main:focus-visible {
 }
 h1 {
   hyphens: manual;
-  font-size: calc(clamp(var(--s34), 6.35cqw, var(--s89)) * var(--zoom));
+  font-size: calc(clamp(var(--s34), 6.35cqw, var(--title-limit)) * var(--zoom));
   line-height: 1.04;
   text-wrap: balance;
 }
@@ -338,7 +343,23 @@ main:where(:not(.solutions)):not(:has(.orbit)) {
   }
 }
 
+@container (width >= 53em) {
+  header,
+  main {
+    --header-height: clamp(var(--s89), 8.5cqw, 8rem);
+  }
+  header {
+    min-height: var(--header-height);
+    padding-block: var(--s13);
+  }
+}
 @media (width >= 50rem) {
+  :root {
+    scrollbar-gutter: stable;
+  }
+  main > .orbit {
+    max-height: max(15rem, 94svh - var(--header-height, var(--s89)) - var(--s55));
+  }
   /* Au zoom texte, la colonne éditoriale passe à 61,8 % de la place disponible. */
   @container (width < 48em) {
     main:where(:not(.solutions)):has(.orbit) {
@@ -360,6 +381,37 @@ main:where(:not(.solutions)):not(:has(.orbit)) {
   }
 }
 
+@container (width >= 120rem) {
+  main {
+    --lead: max(var(--s21), min(1.1cqw, 2.4svh));
+  }
+}
+@media (width >= 50rem) and (height < 42rem) {
+  .pitch {
+    gap: var(--s13);
+  }
+  .pitch h1 {
+    font-size: calc(clamp(var(--s34), 6.35cqw, 10svh) * var(--zoom));
+  }
+}
+@media (width >= 50rem) and (height < 30rem) {
+  header,
+  main {
+    --header-height: 4rem;
+  }
+  .pitch {
+    gap: var(--s5);
+  }
+  header {
+    padding-block: var(--s5);
+  }
+  .logo {
+    width: var(--s89);
+  }
+  main:where(:not(.solutions)) {
+    padding-block: var(--s5);
+  }
+}
 @media (width < 50rem) {
   .hero {
     width: min(100%, 38rem);

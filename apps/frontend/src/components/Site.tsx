@@ -7,9 +7,9 @@ import { Wake } from "./Wake";
 import { Welcome } from "./Welcome";
 
 export const introduction =
-  "De l’audit de vos besoins à l’installation de votre matériel, jusqu’à l’automatisation et l’IA, j’accompagne les TPE et PME de Montpellier.";
+  "De l’audit de vos besoins à l’installation de votre matériel, jusqu’à l’automatisation et l’IA, PicoPoix accompagne les TPE et PME de Montpellier.";
 
-type Panel = "Confidentialité" | "Accessibilité" | "À propos" | "Votre projet";
+type Panel = "Confidentialité" | "Accessibilité" | "Votre projet";
 
 type Content = (paused: boolean, contact: (service?: Service) => void) => React.ReactNode;
 
@@ -97,24 +97,14 @@ export function Site({ missing = false, children }: { missing?: boolean; childre
               </g>
             </svg>
           </Link>
-          <nav
-            aria-label="Navigation principale"
-            data-dialog={panel === "À propos" || panel === "Votre projet"}
-          >
+          <nav aria-label="Navigation principale" data-dialog={panel === "Votre projet"}>
             <Link to="/" activeOptions={{ exact: true, includeSearch: false }}>
               Accueil
             </Link>
             <Link to="/solutions" activeOptions={{ includeSearch: false }}>
               Solutions
             </Link>
-            <button
-              type="button"
-              aria-haspopup="dialog"
-              aria-expanded={panel === "À propos"}
-              onClick={() => setPanel("À propos")}
-            >
-              À propos
-            </button>
+            <Link to="/a-propos">Les coulisses</Link>
             <button
               type="button"
               aria-haspopup="dialog"
@@ -203,25 +193,6 @@ export function Site({ missing = false, children }: { missing?: boolean; childre
             <p>Vos réglages d’accessibilité et d’animation restent sur votre appareil.</p>
           </>
         )}
-        {panel === "À propos" && (
-          <>
-            <p>
-              Je suis Raphaël Hauteville, développeur full-stack à Montpellier et fondateur de
-              PicoPoix.
-            </p>
-            <p>
-              Je pars d’une tâche qui vous prend trop de temps. Ensemble, on teste une première
-              solution avec les personnes qui l’utiliseront.
-            </p>
-            {!children && !missing && (
-              <p>
-                <Link to="/solutions" hash="audit">
-                  Découvrir l’audit de vos besoins ↗
-                </Link>
-              </p>
-            )}
-          </>
-        )}
         <div hidden={panel !== "Votre projet"}>
           <ProjectBrief service={service} />
         </div>
@@ -278,7 +249,7 @@ function ProjectBrief({ service }: { service: Service | undefined }) {
         required
         aria-invalid={!!error}
         aria-describedby="hint error"
-        placeholder="Aujourd’hui, mon équipe passe du temps à…"
+        placeholder="Aujourd’hui, notre équipe passe du temps à…"
         value={brief}
         onChange={(event) => {
           setBrief(event.target.value);
