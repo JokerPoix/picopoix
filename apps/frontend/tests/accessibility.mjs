@@ -42,23 +42,50 @@ async function audit(state) {
   assert.deepEqual(overflow, [], `${state} ${overflow}`);
   console.log("OK", state);
 }
-async function checkDesktopFit() {
+async function checkLayout() {
   const initial = page.viewportSize();
   for (const [width, height] of [
+    [375, 812],
+    [768, 1024],
     [800, 480],
+    [1024, 768],
+    [1440, 900],
+    [1920, 1080],
     [1280, 575],
     [1366, 625],
     [1536, 730],
     [1920, 920],
   ]) {
     await page.setViewportSize({ width, height });
-    const excess = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
-    assert.equal(excess, 0, `Défilement vertical à ${width} × ${height}`);
+    const excess = await page.evaluate(() => {
+      const root = document.documentElement;
+      return Math.max(root.scrollHeight - innerHeight, root.scrollWidth - innerWidth);
+    });
+    assert.equal(excess, 0, `Débordement à ${width} × ${height}`);
+    const bounds = await page.evaluate(() => {
+      const rect = (selector) => document.querySelector(selector).getBoundingClientRect();
+      const title = rect("h1"),
+        orbit = rect(".orbit"),
+        text = rect(".intro"),
+        action = rect(".project");
+      return (
+        rect(".logo").width >= 89 &&
+        title.bottom <= text.top &&
+        text.bottom <= action.top &&
+        (innerWidth < 800
+          ? title.bottom <= orbit.top && orbit.bottom <= text.top
+          : Math.max(title.right, text.right, action.right) <= orbit.left) &&
+        [...document.querySelectorAll("header button, .project, .privacy")].every(
+          (el) => el.clientHeight >= 44,
+        )
+      );
+    });
+    assert.ok(bounds, `Alignement ou cible interactive à ${width} px`);
   }
   await page.setViewportSize(initial);
 }
 async function focused(locator) {
-  assert.ok(await locator.evaluate((el) => el === document.activeElement), String(locator));
+  await locator.and(page.locator(":focus")).waitFor();
 }
 try {
   await page.goto("/");
@@ -76,7 +103,7 @@ try {
       return pixels.data.some(Boolean) === expected;
     }, visible);
   }
-  await checkDesktopFit();
+  await checkLayout();
   await key("Tab");
   await focused(page.locator(".skip"));
   await key("Enter");
@@ -92,7 +119,7 @@ try {
   await audit("Projet en erreur");
   await key("Escape");
   await focused(button("Parlons"));
-  for (const name of ["Services", "Studio", "Accessibilité"]) {
+  for (const name of ["Contact", "À propos", "Accessibilité"]) {
     await button(name).click();
     await button("Fermer").waitFor();
     await audit(name);
@@ -156,6 +183,308 @@ try {
   await page.emulateMedia({ forcedColors: "active" });
   await audit("Couleurs forcées");
   await page.emulateMedia({ forcedColors: "none" });
+  await button("À propos").click();
+  await page.getByText("Découvrir l’audit").click();
+  await page.locator("#detail-audit").waitFor();
+  await focused(page.locator("#audit"));
+  await page.locator('nav a[href="/"]').click();
+  await page.locator(".intro").waitFor();
+  await page.locator('nav a[href="/solutions"]').click();
+  await page.locator(".offers").waitFor();
+  await focused(page.locator("main"));
+  assert.equal(await page.locator("nav [aria-current]").innerText(), "Solutions");
+  await audit("Solutions mobile");
+  const discover = page.locator(".choices a");
+  for (let click = 0; click < 2; click++) {
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await discover.click();
+    await page.waitForFunction(() => {
+      const top = document.getElementById("prestations").getBoundingClientRect().top;
+      return (
+        top >= document.querySelector("header").getBoundingClientRect().bottom &&
+        top < innerHeight / 2
+      );
+    });
+  }
+  await page.locator("#audit").click();
+  await page.locator("#detail-audit").waitFor();
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await discover.click();
+  await page.waitForURL("**/solutions#prestations");
+  await page.goBack();
+  await page.waitForFunction(
+    () =>
+      document.activeElement?.id === "audit" &&
+      document.activeElement.getBoundingClientRect().top < innerHeight,
+  );
+  await page.locator("#audit").click();
+  await page.locator("#detail-audit").waitFor({ state: "hidden" });
+  for (const width of [320, 375, 390, 768, 1024, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+    if (width <= 390) {
+      const offset = await page.locator(".choices").evaluate((group) => {
+        const center = (el) => {
+          const box = el.getBoundingClientRect();
+          return box.left + box.width / 2;
+        };
+        return center(group.querySelector("button")) - center(group.querySelector("a"));
+      });
+      assert.ok(Math.abs(offset) < 1, `Centrage des actions à ${width}px`);
+    }
+    const columns = width >= 1024 ? 3 : width >= 768 ? 2 : 1;
+    const boxes = await page.locator(".offer").evaluateAll((cards) =>
+      cards.map((card) => {
+        const rect = card.getBoundingClientRect();
+        return {
+          x: rect.x,
+          y: rect.y,
+          width: rect.width,
+          height: rect.height,
+          description: card.querySelector("p").getBoundingClientRect().top,
+        };
+      }),
+    );
+    assert.equal(boxes.length, 6);
+    for (const [i, box] of boxes.entries()) {
+      const first = boxes[i - (i % columns)];
+      assert.ok(
+        Math.abs(box.width - boxes[0].width) < 1 &&
+          box.y === first.y &&
+          box.description === first.description,
+      );
+      const above = boxes[i - columns];
+      if (above) assert.ok(Math.abs(box.y - above.y - above.height - 21) < 1);
+    }
+  }
+  for (const [width, height] of [
+    [320, 568],
+    [375, 812],
+    [390, 844],
+    [768, 1024],
+    [1024, 680],
+    [1366, 625],
+    [1440, 900],
+  ]) {
+    await page.setViewportSize({ width, height });
+    for (const trigger of await page.locator(".offer button").all()) {
+      const id = await trigger.getAttribute("id");
+      const panel = page.locator(`#detail-${id}`);
+      const before = await trigger.evaluate((el) => {
+        el.scrollIntoView({ block: "center" });
+        return scrollY;
+      });
+      await trigger.click();
+      await panel.waitFor();
+      await page.waitForFunction(
+        () =>
+          document.querySelector("dialog.details[open]") ||
+          document.querySelector("section.details:not([hidden])")?.getBoundingClientRect().bottom <=
+            innerHeight + 1,
+      );
+      assert.ok(
+        await panel.evaluate((el) => {
+          const box = el.getBoundingClientRect();
+          return (
+            box.top >=
+              (el.matches("dialog")
+                ? 0
+                : document.querySelector("header").getBoundingClientRect().bottom) &&
+            box.bottom <= innerHeight + 1 &&
+            el.scrollWidth <= el.clientWidth + 1 &&
+            el.scrollHeight <= el.clientHeight + 1
+          );
+        }),
+        `${id} à ${width} × ${height}`,
+      );
+      if (width >= 1024) {
+        assert.equal(
+          await page.evaluate(() => scrollY),
+          before,
+          `Défilement à l’ouverture de ${id} (${width} × ${height})`,
+        );
+        await key("Escape");
+        // Échap masque la modale avant le traitement de l’événement close par le routeur.
+        await page.waitForFunction((id) => {
+          const button = document.getElementById(id);
+          return (
+            !location.hash &&
+            button.getAttribute("aria-expanded") === "false" &&
+            document.activeElement === button
+          );
+        }, id);
+        assert.equal(
+          await page.evaluate(() => scrollY),
+          before,
+          `Défilement à la fermeture de ${id} (${width} × ${height})`,
+        );
+      } else {
+        await panel.locator("summary").click();
+        await panel.locator("ul").waitFor();
+        await trigger.click();
+      }
+      await panel.waitFor({ state: "hidden" });
+    }
+  }
+  await page.getByText("Découvrir mes solutions").click();
+  await page.waitForURL("**/solutions#prestations");
+  await page.locator("#audit").press("Enter");
+  await page.locator("#detail-audit").waitFor();
+  await audit("Fiche audit");
+  await page.locator("#detail-audit .cta").click();
+  await page.locator("dialog strong").waitFor();
+  assert.match(await page.locator("dialog strong").innerText(), /Audit/);
+  await key("Escape");
+  await page.goBack();
+  await page.locator("#detail-audit").waitFor({ state: "hidden" });
+  await page.goForward();
+  await page.locator("#detail-audit").waitFor();
+  await page.locator("#detail-audit .close").click();
+  await page.locator("#detail-audit").waitFor({ state: "hidden" });
+  for (const question of await page.locator(".question").all()) {
+    await question.locator("button").press("Space");
+    const link = question.locator("a");
+    const hash = new URL(await link.getAttribute("href"), page.url()).hash;
+    await link.click();
+    await page.locator(`${hash}[aria-expanded="true"]`).waitFor();
+    await focused(page.locator("dialog.details[open] .close"));
+    await key("Escape");
+    await page.locator("dialog.details[open]").waitFor({ state: "detached" });
+  }
+  await audit("Accordéon");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.locator("section#detail-materiel").waitFor({ state: "attached" });
+  await page.locator("#materiel").click();
+  await page.locator("section#detail-materiel").waitFor();
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.locator("dialog#detail-materiel[open]").waitFor();
+  await key("Escape");
+  await page.waitForFunction(
+    () =>
+      !location.hash &&
+      document.activeElement?.id === "materiel" &&
+      document.activeElement.getBoundingClientRect().bottom > 0,
+  );
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.locator('[data-paused="false"]').waitFor();
+  const method = page.locator(".method ol");
+  const first = method.locator("img").first();
+  const original = "/mascottes/01-comprendre.webp";
+  const animated = "/mascottes/PicoPoix-Eclosion.webp";
+  await page.mouse.move(1, 1);
+  const reveal = (ratio) =>
+    page.locator(".method").evaluate((section, fraction) => {
+      const box = section.getBoundingClientRect();
+      window.scrollBy(0, box.top - innerHeight + box.height * fraction);
+    }, ratio);
+  await reveal(0.35);
+  await first.evaluate((img) => img.decode());
+  assert.equal(await first.getAttribute("src"), original);
+  const size = await first.evaluate((img) => [img.offsetWidth, img.offsetHeight]);
+  await reveal(0.45);
+  await page.waitForFunction(
+    (src) => document.querySelector(".method img").getAttribute("src") === src,
+    animated,
+  );
+  await first.evaluate((img) => img.decode());
+  assert.deepEqual(await first.evaluate((img) => [img.offsetWidth, img.offsetHeight]), size);
+  for (const step of [0, 1, 2, 3, 4]) {
+    await method.evaluate((list, i) => {
+      const box = list.getBoundingClientRect();
+      scrollBy(0, box.top - innerHeight + (box.height + innerHeight) * (0.03 + i * 0.09));
+    }, step);
+    await page.waitForFunction((i) => {
+      const list = document.querySelector(".method ol");
+      const line = new DOMMatrix(getComputedStyle(list, "::before").transform).a;
+      const art = list.querySelectorAll(".step-art")[i];
+      return (
+        Math.abs(line - (i + 0.33) / 5) < 0.05 && Number.parseFloat(getComputedStyle(art).scale) > 1
+      );
+    }, step);
+  }
+  await page.waitForTimeout(1500);
+  const finalFrame = await first.screenshot();
+  const framePosition = await page.evaluate(() => window.scrollY);
+  await page.evaluate(() => scrollTo(0, 0));
+  await page.waitForFunction(
+    () => document.querySelector(".method").getBoundingClientRect().top > innerHeight,
+  );
+  await page.evaluate((y) => window.scrollTo(0, y), framePosition);
+  await page.waitForTimeout(120);
+  assert.ok(finalFrame.equals(await first.screenshot()), "L’éclosion se rejoue au défilement");
+  await first.hover();
+  await page.waitForTimeout(120);
+  assert.ok(!finalFrame.equals(await first.screenshot()), "L’éclosion ne se relance pas au survol");
+  for (const [index, name] of [
+    [3, "skip-up"],
+    [4, "stride"],
+  ]) {
+    const image = method.locator("img").nth(index - 1);
+    await image.hover();
+    assert.equal(await image.evaluate((el) => getComputedStyle(el).animationName), name);
+  }
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.locator('[data-paused="true"]').waitFor();
+  assert.equal(
+    await method
+      .locator("img")
+      .nth(3)
+      .evaluate((el) => getComputedStyle(el).animationName),
+    "none",
+  );
+  await first.hover();
+  assert.equal(await first.getAttribute("src"), original);
+  const phone = await browser.newPage({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+    reducedMotion: "no-preference",
+  });
+  await phone.goto(new URL("/solutions", page.url()).href);
+  await phone.locator('[data-paused="false"]').waitFor();
+  const portraits = phone.locator(".step-art");
+  for (const portrait of await portraits.all()) {
+    await portrait.evaluate((el) => el.scrollIntoView({ block: "center" }));
+    await phone.waitForFunction(
+      (el) => el.dataset.played === "true",
+      await portrait.elementHandle(),
+    );
+    await portrait.evaluate((el) => el.removeAttribute("data-played"));
+    await portrait.tap();
+    assert.equal(await portrait.getAttribute("data-played"), "true");
+  }
+  await phone.close();
+  await page.goto("/solutions#infrastructure");
+  await page.locator("#detail-infrastructure").waitFor();
+  await page.setViewportSize({ width: 320, height: 640 });
+  await button("Accessibilité").click();
+  await page.locator("#size").press("End");
+  for (const box of await page.getByRole("checkbox").all())
+    if (await box.isEnabled()) await box.check();
+  await key("Escape");
+  await audit("Solutions à 200 %");
+  for (const [width, height] of [
+    [320, 568],
+    [390, 844],
+  ]) {
+    await page.setViewportSize({ width, height });
+    const card = page.locator(width === 320 ? "#audit" : "#automatisation");
+    await card.press("Enter");
+    await page.waitForFunction(
+      () => document.activeElement?.getAttribute("aria-expanded") === "true",
+    );
+    const visible = await card.evaluate((el) => {
+      const sign = el.querySelector("span").getBoundingClientRect();
+      return (
+        sign.top >= Math.max(0, document.querySelector("header").getBoundingClientRect().bottom) &&
+        sign.bottom <= innerHeight
+      );
+    });
+    assert.ok(visible, `Fermeture de la fiche à 200 % sur ${width}px`);
+  }
+  await button("Accessibilité").click();
+  await button("Réinitialiser").click();
+  await key("Escape");
   await page.goto("/introuvable");
   await page.getByText("Page introuvable").waitFor();
   assert.match(await page.title(), /Page introuvable/);
@@ -164,6 +493,15 @@ try {
   await page.locator(".intro").waitFor();
   await focused(page.locator("main"));
   assert.deepEqual(errors, []);
+} catch (error) {
+  if (process.env.GITHUB_ACTIONS) {
+    const line = error.stack?.match(/accessibility\.mjs:(\d+)/)?.[1];
+    if (line)
+      console.error(
+        `::error file=apps/frontend/tests/accessibility.mjs,line=${line}::Échec du contrôle Playwright à la ligne ${line}`,
+      );
+  }
+  throw error;
 } finally {
   await browser.close();
 }

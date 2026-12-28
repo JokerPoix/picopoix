@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
+import type { Service } from "../solutions";
 import { Orbit } from "./Orbit";
 import { Preferences, usePreferences } from "./Preferences";
 import { Wake } from "./Wake";
@@ -8,9 +9,16 @@ import { Welcome } from "./Welcome";
 export const introduction =
   "De l’audit de vos besoins à l’installation de votre matériel, jusqu’à l’automatisation et l’IA, j’accompagne les TPE et PME de Montpellier.";
 
-type Panel = "Confidentialité" | "Accessibilité" | "Services" | "Le studio" | "Votre projet";
+type Panel = "Confidentialité" | "Accessibilité" | "À propos" | "Votre projet";
 
-export function Site({ missing = false }: { missing?: boolean }) {
+type Content = (paused: boolean, contact: (service?: Service) => void) => React.ReactNode;
+
+export function Site({ missing = false, children }: { missing?: boolean; children?: Content }) {
+  const [service, setService] = useState<Service>();
+  function contact(selected?: Service) {
+    setService(selected);
+    setPanel("Votre projet");
+  }
   const dialog = useRef<HTMLDialogElement>(null);
   const [panel, setPanel] = useState<Panel | null>(null);
   const preferences = usePreferences();
@@ -58,10 +66,13 @@ export function Site({ missing = false }: { missing?: boolean }) {
       style={{ "--zoom": settings.size / 100 } as React.CSSProperties}
     >
       {missing && <title>Page introuvable — PicoPoix</title>}
-      {!missing && <Welcome />}
-      {!missing && !paused && !panel && !settings.contrast && !preferences.system.contrast && (
-        <Wake />
-      )}
+      {!children && !missing && <Welcome />}
+      {!children &&
+        !missing &&
+        !paused &&
+        !panel &&
+        !settings.contrast &&
+        !preferences.system.contrast && <Wake />}
       <a className="skip" href="#contenu">
         Aller au contenu principal
       </a>
@@ -86,26 +97,59 @@ export function Site({ missing = false }: { missing?: boolean }) {
               </g>
             </svg>
           </Link>
-          <nav aria-label="Navigation principale">
-            <button type="button" aria-haspopup="dialog" onClick={() => setPanel("Services")}>
-              Services
-            </button>
-            <button type="button" aria-haspopup="dialog" onClick={() => setPanel("Le studio")}>
-              Studio
+          <nav
+            aria-label="Navigation principale"
+            data-dialog={panel === "À propos" || panel === "Votre projet"}
+          >
+            <Link to="/" activeOptions={{ exact: true, includeSearch: false }}>
+              Accueil
+            </Link>
+            <Link to="/solutions" activeOptions={{ includeSearch: false }}>
+              Solutions
+            </Link>
+            <button
+              type="button"
+              aria-haspopup="dialog"
+              aria-expanded={panel === "À propos"}
+              onClick={() => setPanel("À propos")}
+            >
+              À propos
             </button>
             <button
               type="button"
-              className="cta"
               aria-haspopup="dialog"
-              onClick={() => setPanel("Accessibilité")}
+              aria-expanded={panel === "Votre projet"}
+              onClick={() => contact()}
             >
-              Accessibilité
+              Contact
             </button>
           </nav>
+          <button
+            type="button"
+            className="cta access"
+            aria-haspopup="dialog"
+            aria-label="Accessibilité"
+            title="Accessibilité"
+            onClick={() => setPanel("Accessibilité")}
+          >
+            <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="4" r="2.5" fill="currentColor" />
+              <path
+                d="M3 7l9 2 9-2M12 9v5m-4 7 4-7 4 7"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.4"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </button>
         </header>
 
-        <main id="contenu" tabIndex={-1}>
-          {missing ? (
+        <main className={children ? "solutions" : undefined} id="contenu" tabIndex={-1}>
+          {children ? (
+            children(paused, contact)
+          ) : missing ? (
             <>
               <h1>Page introuvable</h1>
               <Link to="/" className="cta project">
@@ -114,20 +158,22 @@ export function Site({ missing = false }: { missing?: boolean }) {
             </>
           ) : (
             <>
-              <h1>
-                Vos solutions <br />
-                <em>digitales,</em>
-              </h1>
+              <div className="pitch">
+                <h1>
+                  Vos solutions <br />
+                  <em>digitales,</em>
+                </h1>
+                <p className="intro">{introduction}</p>
+                <button
+                  type="button"
+                  className="cta project"
+                  aria-haspopup="dialog"
+                  onClick={() => contact()}
+                >
+                  Parlons de votre projet ↗
+                </button>
+              </div>
               <Orbit paused={paused} />
-              <p className="intro">{introduction}</p>
-              <button
-                type="button"
-                className="cta project"
-                aria-haspopup="dialog"
-                onClick={() => setPanel("Votre projet")}
-              >
-                Parlons de votre projet ↗
-              </button>
             </>
           )}
         </main>
@@ -149,33 +195,15 @@ export function Site({ missing = false }: { missing?: boolean }) {
         {panel === "Confidentialité" && (
           <>
             <p>
-              PicoPoix compte les vues de l’accueil sans cookie de suivi ni identifiant. Umami ne
-              reçoit pas votre adresse IP.
+              PicoPoix compte les vues de l’accueil et les clics sur les solutions, questions et
+              demandes de contact de la page Solutions, sans cookie ni identifiant visiteur. Umami
+              ne reçoit pas votre adresse IP.
             </p>
             <p>Pour ne pas être compté, activez Global Privacy Control ou Do Not Track.</p>
             <p>Vos réglages d’accessibilité et d’animation restent sur votre appareil.</p>
           </>
         )}
-        {panel === "Services" && (
-          <>
-            <p>
-              <strong>Développement web</strong>
-              <br />
-              Un site pour présenter votre activité ou un outil métier adapté à votre équipe.
-            </p>
-            <p>
-              <strong>Automatisation</strong>
-              <br />
-              Classer vos pièces jointes, relier vos logiciels et éviter les doubles saisies.
-            </p>
-            <p>
-              <strong>Intelligence artificielle</strong>
-              <br />
-              Retrouver une information dans vos documents et préparer des réponses à valider.
-            </p>
-          </>
-        )}
-        {panel === "Le studio" && (
+        {panel === "À propos" && (
           <>
             <p>
               Je suis Raphaël Hauteville, développeur full-stack à Montpellier et fondateur de
@@ -185,10 +213,17 @@ export function Site({ missing = false }: { missing?: boolean }) {
               Je pars d’une tâche qui vous prend trop de temps. Ensemble, on teste une première
               solution avec les personnes qui l’utiliseront.
             </p>
+            {!children && !missing && (
+              <p>
+                <Link to="/solutions" hash="audit">
+                  Découvrir l’audit de vos besoins ↗
+                </Link>
+              </p>
+            )}
           </>
         )}
         <div hidden={panel !== "Votre projet"}>
-          <ProjectBrief />
+          <ProjectBrief service={service} />
         </div>
       </dialog>
       <footer>
@@ -205,7 +240,7 @@ export function Site({ missing = false }: { missing?: boolean }) {
   );
 }
 
-function ProjectBrief() {
+function ProjectBrief({ service }: { service: Service | undefined }) {
   const [brief, setBrief] = useState("");
 
   const [error, setError] = useState("");
@@ -224,9 +259,14 @@ function ProjectBrief() {
           input.current?.focus();
           return;
         }
-        window.location.href = `mailto:?subject=Projet%20PicoPoix&body=${encodeURIComponent(brief)}`;
+        window.location.href = `mailto:?subject=Projet%20PicoPoix${service ? encodeURIComponent(` — ${service.title}`) : ""}&body=${encodeURIComponent(brief)}`;
       }}
     >
+      {service && (
+        <p>
+          <strong>{service.title}</strong>
+        </p>
+      )}
       <label htmlFor="brief">Qu’aimeriez-vous simplifier ? (obligatoire)</label>
       <p id="hint">
         1 000 caractères maximum. Vous ajouterez le destinataire dans votre messagerie.

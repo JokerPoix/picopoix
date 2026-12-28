@@ -56,3 +56,15 @@ test("le serveur compilé renvoie un 503 si Symfony est inaccessible", async (t)
   assert.equal(response.status, 503);
   assert.deepEqual(await response.json(), { status: "unavailable" });
 });
+
+test("les solutions et les prestations sont présentes dans le HTML initial", async () => {
+  const page = await server.fetch(
+    new Request("http://localhost:3000/solutions", { headers: { Accept: "text/html" } }),
+  );
+  assert.equal(page.status, 200);
+  const html = await page.text();
+  assert.match(html, /L’informatique qui/);
+  assert.match(html, /https:\/\/picopoix.fr\/solutions/);
+  assert.match(html, /Vérification des restaurations/);
+  assert.equal((html.match(/<h1>/g) ?? []).length, 1);
+});

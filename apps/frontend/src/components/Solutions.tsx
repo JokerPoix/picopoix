@@ -1,0 +1,366 @@
+import { Link, useLocation, useNavigate } from "@tanstack/react-router";
+import { Fragment, useEffect, useRef, useState } from "react";
+import { problems, services, steps, type Service } from "../solutions";
+import { Friend, Tool } from "./Garden";
+import { Orbit } from "./Orbit";
+
+type Contact = (service?: Service) => void;
+type Action =
+  | "solutions_service_open"
+  | "solutions_service_contact"
+  | "solutions_problem_open"
+  | "solutions_contact_click";
+
+function track(action: Action, id = "") {
+  if (
+    !import.meta.env.VITE_UMAMI_WEBSITE_ID ||
+    navigator.doNotTrack === "1" ||
+    ("globalPrivacyControl" in navigator && navigator.globalPrivacyControl)
+  )
+    return;
+  void fetch("/solutions/events", {
+    method: "POST",
+    credentials: "omit",
+    referrerPolicy: "no-referrer",
+    headers: { "X-Solution": action, "X-Choice": id },
+  }).catch(() => {});
+}
+
+function playStep(button: HTMLButtonElement) {
+  if (button.disabled) return;
+  button.dataset.played = "true";
+  if (button.parentElement?.matches(":first-child")) {
+    const img = button.querySelector("img");
+    if (img) img.src = "/mascottes/PicoPoix-Eclosion.webp";
+  } else {
+    button.classList.add("playing");
+  }
+}
+
+export function Solutions({ paused, contact }: { paused: boolean; contact: Contact }) {
+  const method = useRef<HTMLOListElement>(null);
+  useEffect(() => {
+    const list = method.current;
+    const section = list?.closest(".method");
+    if (!list || !section) return;
+    const buttons = list.querySelectorAll<HTMLButtonElement>(".step-art");
+    const first = buttons[0];
+    if (!first) return;
+    if (paused) {
+      for (const button of buttons) button.classList.remove("playing");
+      const img = first.querySelector("img");
+      if (first.dataset.played && img && steps[0]) img.src = steps[0].image;
+      return;
+    }
+    if (!("IntersectionObserver" in window)) return;
+    const threshold = 0.4;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        // Sur écran tactile ou très court, chaque dessin démarre à son propre passage.
+        const individual =
+          window.matchMedia("(hover: none)").matches ||
+          section.getBoundingClientRect().height * threshold > window.innerHeight;
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          if (entry.target === list) {
+            list.classList.add("arrived");
+            observer.unobserve(list);
+            continue;
+          }
+          if (entry.intersectionRatio < threshold) continue;
+          if (individual ? entry.target === section : entry.target !== section) continue;
+          const button = entry.target === section ? first : entry.target;
+          if (button instanceof HTMLButtonElement && !button.dataset.played) playStep(button);
+          observer.unobserve(entry.target);
+        }
+      },
+      { threshold: [0, threshold] },
+    );
+    observer.observe(list);
+    observer.observe(section);
+    for (const button of buttons) observer.observe(button);
+    return () => observer.disconnect();
+  }, [paused]);
+
+  function discuss(service?: Service) {
+    if (service) track("solutions_service_contact", service.id);
+    else track("solutions_contact_click");
+    contact(service);
+  }
+  return (
+    <>
+      <section className="overview">
+        <div>
+          <p className="overline">Les solutions PicoPoix</p>
+          <h1>
+            L’informatique qui <em>grandit avec vous.</em>
+          </h1>
+          <p>
+            Du choix de vos équipements à la création de vos outils numériques, je vous accompagne
+            dans l’évolution de votre informatique, selon vos besoins et votre budget.
+          </p>
+          <div className="choices">
+            <button type="button" className="cta" aria-haspopup="dialog" onClick={() => discuss()}>
+              Parlons de vos besoins ↗
+            </button>
+            <a href="#prestations">Découvrir mes solutions ↓</a>
+          </div>
+        </div>
+        <Orbit paused={paused} />
+      </section>
+      <Offers contact={discuss} paused={paused} />
+      <Questions />
+      <section className="method">
+        <h2>
+          Un accompagnement <em>à chaque étape.</em>
+        </h2>
+        <ol ref={method}>
+          {steps.map(({ title, body, image }, i) => (
+            <li key={title}>
+              <button
+                type="button"
+                className="step-art"
+                style={{ "--step": i } as React.CSSProperties}
+                disabled={paused}
+                aria-label={`Animer la mascotte — ${title}`}
+                onPointerEnter={(event) => {
+                  if (event.pointerType === "mouse") playStep(event.currentTarget);
+                }}
+                onClick={(event) => playStep(event.currentTarget)}
+                onAnimationEnd={(event) => {
+                  if (event.animationName !== "bloom" && event.animationName !== "beat")
+                    event.currentTarget.classList.remove("playing");
+                }}
+              >
+                <img src={image} alt="" width={512} height={512} loading="lazy" />
+              </button>
+              <h3>
+                <span>0{i + 1}</span> {title}
+              </h3>
+              <p>{body}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+      <section className="closing">
+        <div>
+          <h2>
+            Faisons germer <em>votre projet.</em>
+          </h2>
+          <p>
+            Une difficulté informatique, une idée ou simplement besoin d’un avis ? Échangeons sur
+            vos besoins.
+          </p>
+          <button type="button" className="cta" aria-haspopup="dialog" onClick={() => discuss()}>
+            Parlons de votre projet ↗
+          </button>
+        </div>
+        <Friend wink />
+      </section>
+    </>
+  );
+}
+
+function Offers({ contact, paused }: { contact: Contact; paused: boolean }) {
+  const hash = useLocation({ select: (l) => l.hash });
+  const navigate = useNavigate();
+  const [desktop, setDesktop] = useState(false);
+  const [selected, setSelected] = useState<Service>();
+  useEffect(() => {
+    const media = window.matchMedia("(min-width: 53rem)");
+    const sync = () => setDesktop(media.matches);
+    sync();
+    media.addEventListener("change", sync);
+    return () => media.removeEventListener("change", sync);
+  }, []);
+  useEffect(() => {
+    setSelected(services.find((s) => s.id === hash));
+  }, [hash]);
+  useEffect(() => {
+    if (!selected) return;
+    const trigger = document.getElementById(selected.id);
+    const detail = document.getElementById(`detail-${selected.id}`);
+    trigger?.focus({ preventScroll: true });
+    if (desktop && detail instanceof HTMLDialogElement) {
+      detail.showModal();
+      return () => {
+        detail.close();
+        // Une rotation de l’écran peut avoir déplacé la carte pendant la lecture.
+        if (trigger && document.activeElement === trigger) {
+          const box = trigger.getBoundingClientRect();
+          const header = document.querySelector("header");
+          if (
+            box.top < (header?.getBoundingClientRect().bottom ?? 0) ||
+            box.bottom > window.innerHeight
+          )
+            trigger.scrollIntoView({ block: "nearest" });
+        }
+      };
+    }
+    if (trigger && detail) {
+      // Attendre que le navigateur restaure la position lors d’un retour dans l’historique.
+      const frame = requestAnimationFrame(() => {
+        const top = trigger.getBoundingClientRect().top;
+        const bottom = detail.getBoundingClientRect().bottom;
+        const header = document.querySelector("header")?.getBoundingClientRect().bottom ?? 0;
+        // Si la fiche est trop haute, garder la commande de fermeture en vue.
+        const limit = top - Math.max(0, header) - 8;
+        const delta = Math.min(limit, Math.max(0, bottom - window.innerHeight + 8));
+        if (delta) window.scrollBy({ top: delta, behavior: paused ? "instant" : "smooth" });
+      });
+      return () => cancelAnimationFrame(frame);
+    }
+  }, [selected, desktop, paused]);
+
+  function toggle(id: Service["id"] | "") {
+    if (id) track("solutions_service_open", id);
+    void navigate({ to: "/solutions", hash: id, resetScroll: false, hashScrollIntoView: false });
+  }
+  const Surface = desktop ? "dialog" : "section";
+  return (
+    <section className="offers">
+      <h2 id="prestations" tabIndex={-1}>
+        De quoi avez-vous <em>besoin ?</em>
+      </h2>
+      <p>
+        J’accompagne les TPE, PME, indépendants et professions libérales à Montpellier et dans
+        l’Hérault.
+      </p>
+      <div className="offer-grid">
+        {services.map((service) => {
+          const { id, title, headline, description, example, details } = service;
+          const open = selected === service;
+          const list = (
+            <ul>
+              {details.map((detail) => (
+                <li key={detail}>{detail}</li>
+              ))}
+            </ul>
+          );
+          return (
+            <Fragment key={id}>
+              <article className="offer">
+                <div className="offer-art">
+                  <Tool id={id} />
+                </div>
+                <h3>{title}</h3>
+                <p id={`summary-${id}`}>{description}</p>
+                <button
+                  id={id}
+                  type="button"
+                  aria-expanded={open}
+                  aria-controls={`detail-${id}`}
+                  aria-label={`${open ? "Refermer" : "Afficher"} les détails — ${title}`}
+                  aria-describedby={`summary-${id}`}
+                  aria-haspopup={desktop ? "dialog" : undefined}
+                  onClick={() => toggle(open ? "" : id)}
+                >
+                  <span aria-hidden="true">{open ? "−" : "+"}</span>
+                </button>
+              </article>
+              <Surface
+                className="details"
+                id={`detail-${id}`}
+                hidden={!desktop && !open}
+                aria-labelledby={`title-${id}`}
+                {...(desktop
+                  ? {
+                      closedby: "any",
+                      onClose: (event: React.SyntheticEvent<HTMLDialogElement>) => {
+                        if (open && !event.currentTarget.open) toggle("");
+                      },
+                    }
+                  : {})}
+              >
+                {desktop && (
+                  <button
+                    type="button"
+                    className="close"
+                    aria-label="Fermer la fiche"
+                    onClick={() => toggle("")}
+                  >
+                    ×
+                  </button>
+                )}
+                <div>
+                  <p className="overline" id={`title-${id}`}>
+                    {title}
+                  </p>
+                  <h3>{headline}</h3>
+                  <p>{example}</p>
+                </div>
+                {desktop ? (
+                  list
+                ) : (
+                  <details key={open ? "open" : "closed"}>
+                    <summary>Exemples d’intervention</summary>
+                    {list}
+                  </details>
+                )}
+                <button
+                  className="cta"
+                  type="button"
+                  aria-haspopup="dialog"
+                  onClick={() => contact(service)}
+                >
+                  {service.contact} ↗
+                </button>
+              </Surface>
+            </Fragment>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+function Questions() {
+  const [current, setCurrent] = useState<(typeof problems)[number]>();
+  return (
+    <section className="questions">
+      <div>
+        <h2>
+          Vous vous <em>reconnaissez ?</em>
+        </h2>
+        <div className="scene">
+          <Friend wink={!!current} />
+          <Tool key={current?.id} id={current?.service ?? "audit"} />
+        </div>
+      </div>
+      <div>
+        {problems.map((problem) => {
+          const { id, question, answer, service } = problem;
+          const open = problem === current;
+          return (
+            <div className="question" key={id}>
+              <h3>
+                <button
+                  type="button"
+                  aria-expanded={open}
+                  aria-controls={id}
+                  onClick={() => {
+                    if (!open) track("solutions_problem_open", id);
+                    setCurrent(open ? undefined : problem);
+                  }}
+                >
+                  {question}
+                  <span aria-hidden="true">{open ? "−" : "+"}</span>
+                </button>
+              </h3>
+              <div id={id} hidden={!open}>
+                <p>{answer}</p>
+                <Link
+                  to="/solutions"
+                  hash={service}
+                  onClick={() => track("solutions_service_open", service)}
+                >
+                  {services.find((s) => s.id === service)?.title} ↑
+                </Link>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
+}

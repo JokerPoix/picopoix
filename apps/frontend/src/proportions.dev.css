@@ -1,0 +1,20 @@
+/* Repères de développement uniquement. Les traits ne modifient pas les boîtes. */
+.hero :is(header, main) {
+  background-image: linear-gradient(
+    to right,
+    transparent calc(38.2% - 1px),
+    #66e4eb 38.2%,
+    transparent calc(38.2% + 1px),
+    transparent calc(50% - 1px),
+    #fff9 50%,
+    transparent calc(50% + 1px),
+    transparent calc(61.8% - 1px),
+    #66e4eb 61.8%,
+    transparent calc(61.8% + 1px)
+  );
+  outline: 1px solid #66e4eb;
+}
+.hero :is(.logo, nav, h1, .orbit, .intro, .project),
+dialog[open]:not(#welcome) > * {
+  outline: 1px dashed #ffbf14aa;
+}
