@@ -1,3 +1,4 @@
+import { services, problems } from "../solutions.ts";
 import type { getAnalyticsConfig } from "./analytics.ts";
 
 type Config = ReturnType<typeof getAnalyticsConfig>;
@@ -18,10 +19,30 @@ export function isHomeView(request: Request, response: Response) {
   );
 }
 
-// Seul un total est conservé entre deux envois. Aucune requête visiteur n’est mise en file.
+export function solutionEvent(headers: Headers) {
+  if (
+    headers.get("sec-fetch-site") !== "same-origin" ||
+    headers.get("dnt") === "1" ||
+    headers.get("sec-gpc") === "1"
+  )
+    return;
+  const name = headers.get("x-solution");
+  const id = headers.get("x-choice") ?? "";
+  if (name === "solutions_contact_click" && !id) return { name };
+  if (name === "solutions_problem_open" && problems.some((problem) => problem.id === id))
+    return { name, data: { id } };
+  if (
+    (name === "solutions_service_open" || name === "solutions_service_contact") &&
+    services.some((service) => service.id === id)
+  )
+    return { name, data: { id } };
+}
+
+// Seul un total par action est conservé entre deux envois. Aucune requête visiteur n’est mise en file.
 export function createViewCounter(config: Config, send: typeof fetch = fetch) {
   // En développement, localhost désigne le conteneur frontend, pas Umami.
   const origin = config?.url.startsWith("http://") ? "http://umami:3000" : config?.url;
+  const totals = new Map<string, number>();
   let total = 0;
   let timer: ReturnType<typeof setTimeout> | undefined;
 
@@ -29,15 +50,19 @@ export function createViewCounter(config: Config, send: typeof fetch = fetch) {
     clearTimeout(timer);
     timer = undefined;
     if (!config || !total) return;
-    const event = {
-      type: "event",
-      payload: {
-        website: config.website,
-        hostname: "picopoix.fr",
-        url: "/",
-        title: "Accueil PicoPoix",
-      },
-    };
+    const batch = Array.from(totals, ([key, n]) =>
+      Array(n).fill({
+        type: "event",
+        payload: {
+          website: config.website,
+          hostname: "picopoix.fr",
+          ...(key
+            ? { url: "/solutions", title: "Solutions PicoPoix", ...JSON.parse(key) }
+            : { url: "/", title: "Accueil PicoPoix" }),
+        },
+      }),
+    ).flat();
+    totals.clear();
     const count = total;
     total = 0;
     try {
@@ -47,7 +72,7 @@ export function createViewCounter(config: Config, send: typeof fetch = fetch) {
         credentials: "omit",
         redirect: "error",
         signal: AbortSignal.timeout(10000),
-        body: JSON.stringify(Array(count).fill(event)),
+        body: JSON.stringify(batch),
       });
       if (!result.ok || (await result.json()).processed !== count) throw new Error();
     } catch {
@@ -55,8 +80,10 @@ export function createViewCounter(config: Config, send: typeof fetch = fetch) {
     }
   }
 
-  function count() {
+  function count(event?: ReturnType<typeof solutionEvent>) {
     if (!config) return;
+    const key = event ? JSON.stringify(event) : "";
+    totals.set(key, (totals.get(key) ?? 0) + 1);
     total++;
     // Umami 3.5.1 accepte au maximum 500 événements par lot.
     if (total === 500) void flush();

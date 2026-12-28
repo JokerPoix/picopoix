@@ -30,7 +30,10 @@ function Root({ children }: { children: React.ReactNode }) {
   const path = useRouterState({ select: (state) => state.resolvedLocation?.pathname });
   const previous = useRef(path);
   useEffect(() => {
-    if (previous.current && previous.current !== path) document.getElementById("contenu")?.focus();
+    if (previous.current && previous.current !== path) {
+      const target = document.getElementById(window.location.hash.slice(1));
+      (target ?? document.getElementById("contenu"))?.focus({ preventScroll: true });
+    }
     previous.current = path;
   }, [path]);
   const [client] = useState(() => new QueryClient());

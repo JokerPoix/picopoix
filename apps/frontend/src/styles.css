@@ -23,9 +23,21 @@
   --ink: #0e0e0f;
   --cream: #ffedd5;
   --gold: #ffbf14;
-  font:
-    112.5% "DM Sans",
-    sans-serif;
+  /* Échelle Fibonacci en rem, sur une base navigateur de 16 px. */
+  --s3: 0.1875rem;
+  --s5: 0.3125rem;
+  --s8: 0.5rem;
+  --s13: 0.8125rem;
+  --s21: 1.3125rem;
+  --s34: 2.125rem;
+  --s55: 3.4375rem;
+  --s89: 5.5625rem;
+  --s144: 9rem;
+  --wide: minmax(0, 21fr);
+  --narrow: minmax(0, 13fr);
+  --target: 2.75rem;
+  --display: Fraunces, serif;
+  font-family: "DM Sans", sans-serif;
   color: var(--cream);
   background: var(--ink);
 }
@@ -55,7 +67,7 @@ button:where(:hover) {
 
 :focus-visible {
   outline: 2px solid currentColor;
-  outline-offset: 4px;
+  outline-offset: var(--s3);
 }
 
 .wake {
@@ -76,18 +88,26 @@ button:where(:hover) {
   isolation: isolate;
   background: var(--ink);
   color: var(--cream);
-  font-size: calc(1rem * var(--zoom));
+  --body: clamp(1rem, 0.75rem + min(0.5vw, 0.8svh), 1.125rem);
+  --lead: clamp(1rem, 0.9rem + 0.5cqw, var(--s21));
+  --block: clamp(var(--s21), 2.5cqw, var(--s34));
+  --gutter: clamp(var(--s21), 6.18cqw, var(--s89));
+  display: grid;
+  grid-template-rows: 1fr auto;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 100svh;
+  font-size: calc(var(--body) * var(--zoom));
   overflow-wrap: anywhere;
 }
 
 .skip {
   position: absolute;
-  left: 8px;
-  top: 8px;
+  left: var(--s8);
+  top: var(--s8);
   z-index: 1;
   background: var(--ink);
   color: var(--cream);
-  padding: 0.6em;
+  padding: var(--s13);
   max-width: 90%;
 }
 .skip:not(:focus) {
@@ -96,29 +116,23 @@ button:where(:hover) {
 
 .hero {
   container-type: inline-size;
-  width: min(100%, max(800px, 160svh));
+  width: min(100%, max(50rem, 161.8svh), 105rem);
   margin: auto;
-  display: grid;
-  align-content: center;
-  --margin: 5.5556%;
 }
 header,
-nav {
-  display: flex;
+main {
+  margin-inline: var(--gutter);
+  display: grid;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 0.5em 2cqw;
 }
 header {
-  margin-inline: var(--margin);
-  min-height: 8cqw;
-  padding-block: 0.5em;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  column-gap: var(--block);
+  padding-block: clamp(var(--s8), 1.3cqw, var(--s21));
   border-bottom: 1px solid #ffedd52e;
-  justify-content: space-between;
 }
 .logo {
-  width: 13.47cqw;
-  translate: 0 -0.35cqw;
+  width: clamp(var(--s89), 13cqw, 12rem);
   color: inherit;
   touch-action: manipulation;
 }
@@ -138,71 +152,117 @@ header {
 }
 
 nav {
-  gap: 0.25em 3.2cqw;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: var(--s5) var(--block);
   font-weight: 700;
-  font-size: max(0.9em, calc(1.55cqw * var(--zoom)));
-  justify-content: center;
 }
-nav button {
-  min-height: 40px;
+nav a {
+  display: grid;
+  align-items: center;
+  min-height: var(--target);
+  color: inherit;
+  text-decoration: none;
+}
+nav a:hover,
+nav[data-dialog="false"] [aria-current="page"],
+nav button[aria-expanded="true"] {
+  color: var(--gold);
+}
+nav[data-dialog="false"] [aria-current="page"],
+nav button[aria-expanded="true"] {
+  box-shadow: inset 0 -3px;
+}
+button,
+.cta {
+  min-height: var(--target);
   max-width: 100%;
 }
 .cta {
   display: inline-block;
   background: var(--gold);
   color: var(--ink);
-  padding: 0.65em 1.25em;
+  padding: var(--s13) var(--s21);
   font-weight: 700;
-  border-radius: 100px;
+  border-radius: 100vmax;
   text-decoration: none;
-  max-width: 100%;
 }
-main {
+
+.cta.access {
   display: grid;
-  grid-template-columns: minmax(0, 49%) minmax(0, 51%);
-  padding: 1.5cqw 2.08cqw 1.5cqw var(--margin);
-  justify-items: start;
-  align-content: center;
-  row-gap: 2cqw;
+  place-items: center;
+  width: var(--target);
+  padding: 0;
+}
+@container (width < 38em) {
+  header {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  nav {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    justify-content: space-between;
+  }
+  .access {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
+/* Deux masses de poids comparable : préserver la place du titre et de l’orbite. */
+main:where(:not(.solutions)) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding-block: clamp(var(--s13), 3svh, var(--s55));
+  gap: var(--block);
 }
 main:focus-visible {
-  outline-offset: -4px;
+  outline-offset: var(--s5);
+}
+.pitch {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: var(--block);
 }
 h1 {
-  grid-column: 1;
-  hyphens: auto;
-  font-size: max(2em, calc(6.695cqw * var(--zoom)));
+  hyphens: manual;
+  font-size: calc(clamp(var(--s34), 6.35cqw, var(--s89)) * var(--zoom));
   line-height: 1.04;
+  text-wrap: balance;
 }
 h1 em,
 dialog h2 {
-  font-family: Fraunces, serif;
+  font-family: var(--display);
   font-style: italic;
 }
 h1 em {
   color: var(--gold);
-  font-size: 1.05em;
 }
 .intro {
-  max-width: 96%;
-  font-size: max(1em, calc(1.95cqw * var(--zoom)));
+  max-width: 42ch;
   font-weight: 700;
-  line-height: 1.32;
+  line-height: 1.45;
   text-wrap: balance;
 }
+.intro,
+.project,
+dialog strong {
+  font-size: calc(var(--lead) * var(--zoom));
+}
 .project {
-  align-self: start;
-  grid-column: 1;
-  font-size: max(1em, calc(1.8cqw * var(--zoom)));
+  padding-inline: var(--block);
 }
 .orbit {
-  width: 103%;
-  justify-self: end;
-  align-self: center;
-  grid-column: 2;
-  grid-row: 1 / 4;
+  width: 100%;
+  max-height: max(15rem, 82svh - var(--s89));
   fill: var(--gold);
   pointer-events: none;
+}
+main:where(:not(.solutions)):not(:has(.orbit)) {
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  text-align: center;
 }
 .orbit ellipse[stroke-opacity] {
   fill: none;
@@ -278,47 +338,84 @@ h1 em {
   }
 }
 
-@media (max-width: 799px) {
+@media (width >= 50rem) {
+  /* Au zoom texte, la colonne éditoriale passe à 61,8 % de la place disponible. */
+  @container (width < 48em) {
+    main:where(:not(.solutions)):has(.orbit) {
+      grid-template-columns: var(--wide) var(--narrow);
+    }
+    .pitch {
+      display: contents;
+    }
+    h1 {
+      grid-column: 1 / -1;
+    }
+    .project {
+      justify-self: start;
+    }
+    .orbit {
+      grid-column: 2;
+      grid-row: 2 / 4;
+    }
+  }
+}
+
+@media (width < 50rem) {
   .hero {
-    min-height: 100svh;
-    width: min(100%, 530px);
+    width: min(100%, 38rem);
     text-align: center;
-    --margin: 5.1163%;
+    --gutter: clamp(var(--s13), 4cqw, var(--s21));
+    --block: clamp(var(--s13), 5cqw, var(--s34));
   }
   header {
-    min-height: 20cqw;
-    justify-content: space-around;
+    gap: var(--s5) var(--s8);
+    padding-block: var(--s13);
   }
   .logo {
-    width: 29cqw;
+    width: clamp(var(--s89), 24cqw, var(--s144));
   }
   nav {
-    font-size: max(0.8em, calc(3.55cqw * var(--zoom)));
-    gap: 0.4em 2.5cqw;
+    justify-content: space-between;
+    font-size: calc(clamp(0.875rem, 3.8cqw, 1.125rem) * var(--zoom));
+    column-gap: clamp(var(--s8), 2.6cqw, var(--s21));
   }
-  nav .cta {
-    padding: 0.65em 0.7em;
-  }
-  main {
+
+  main:where(:not(.solutions)) {
     grid-template-columns: minmax(0, 1fr);
     justify-items: center;
-    padding: 4cqw var(--margin) 8cqw;
-    row-gap: 5cqw;
+    padding-block: var(--block);
+  }
+  .pitch {
+    display: contents;
   }
   h1 {
-    font-size: max(2em, calc(12.56cqw * var(--zoom)));
+    font-size: calc(clamp(var(--s34), 12.5cqw, var(--s55)) * var(--zoom));
   }
   .orbit {
-    width: 94%;
-    justify-self: center;
-    grid-area: auto;
+    grid-row: 2;
+    width: min(94%, 28rem, 48svh);
+    max-height: max(13rem, 100svh - 33rem);
   }
   .intro {
-    max-width: 100%;
-    font-size: max(0.9em, calc(4.08cqw * var(--zoom)));
+    max-width: 36ch;
   }
-  .project {
-    font-size: max(1em, calc(4.6cqw * var(--zoom)));
+  @container (width < 16em) {
+    h1 {
+      hyphens: auto;
+    }
+  }
+  @container (width < 21em) {
+    header {
+      justify-content: center;
+    }
+  }
+}
+@media (width < 50rem) and (height < 53rem) {
+  .hero {
+    --block: var(--s13);
+  }
+  header {
+    padding-block: var(--s8);
   }
 }
 
@@ -326,11 +423,13 @@ dialog {
   background: var(--cream);
   color: var(--ink);
   border: none;
-  border-radius: 24px;
-  width: min(30em, 94%);
-  max-height: 92dvh;
+  --inset: clamp(var(--s13), 4vw, var(--s21));
+  border-radius: var(--s21);
+  width: min(34rem, 100vw - 2 * var(--s13));
+  max-width: none;
+  max-height: 90dvh;
   overscroll-behavior: contain;
-  padding: 32px min(5vw, 28px);
+  padding: var(--inset);
 }
 
 dialog::backdrop {
@@ -338,42 +437,38 @@ dialog::backdrop {
 }
 
 dialog h2 {
-  font-size: 1.75em;
+  font-size: calc(clamp(var(--s21), 6.5vw, var(--s34)) * var(--zoom));
   hyphens: auto;
-  margin: 0 46px 24px 0;
+  margin: 0 var(--s55) var(--s13) 0;
+  line-height: 1.2;
 }
-
+dialog[open] a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
 dialog p {
-  line-height: 1.46;
+  line-height: 1.5;
+  margin: 0;
 }
-
-dialog strong {
-  font-size: 1.1em;
+dialog p + p,
+dialog label + p {
+  margin-top: var(--s13);
 }
-
 .close {
   display: grid;
   place-items: center;
   position: absolute;
-  right: 14px;
-  top: 16px;
-  width: 44px;
-  height: 44px;
-  font-size: min(1.6em, 38px);
+  right: var(--s8);
+  top: var(--s8);
+  width: var(--target);
+  height: var(--target);
+  font-size: var(--s34);
   line-height: 1;
 }
-
-dialog .cta {
-  font-size: 1em;
-  padding: 14px 20px;
-}
-
 .preferences .cta {
-  margin-top: 8px;
-  min-height: 44px;
-  padding: 8px 16px;
+  margin-top: var(--s8);
+  padding-block: var(--s8);
 }
-
 .hero .cta:hover {
   background: var(--cream);
   color: var(--ink);
@@ -387,9 +482,9 @@ textarea {
   display: block;
   width: 100%;
   font: inherit;
-  padding: 12px;
-  border-radius: 12px;
-  margin: 12px 0;
+  padding: var(--s13);
+  border-radius: var(--s13);
+  margin: var(--s13) 0;
   resize: vertical;
   border: 2px solid currentColor;
   min-width: 0;
@@ -409,31 +504,24 @@ dialog button:where(:hover) {
 #error:not(:empty) {
   font-weight: bold;
   border-left: 4px solid;
-  padding-left: 0.5em;
-  margin-bottom: 1em;
+  padding-left: var(--s8);
+  margin-bottom: var(--s13);
 }
 dialog[open]:has(.preferences) {
   display: flex;
   flex-direction: column;
-  width: min(24em, 94vw);
-  max-width: min(100vw - 28px, 36rem);
-  max-height: 90dvh;
-  padding: clamp(12px, 3dvh, 22px) 10px;
+  width: min(27em, 100vw - 2 * var(--s13), 40rem);
+  padding: var(--s13) var(--s8) var(--s5);
 }
 dialog:has(.preferences) h2 {
-  margin: 0 46px 8px 12px;
-  font-size: clamp(1em, 7vw, 1.5em);
-}
-dialog:has(.preferences) .close {
-  top: 10px;
-  right: 10px;
+  margin: 0 var(--s55) var(--s5) var(--s13);
 }
 .preferences {
   overflow-y: auto;
   scrollbar-width: thin;
   scrollbar-color: #796548 transparent;
   overscroll-behavior: contain;
-  padding: 6px 12px;
+  padding: var(--s5) var(--s13) var(--s13);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   grid-auto-rows: max-content;
@@ -441,7 +529,7 @@ dialog:has(.preferences) .close {
 .preferences label {
   display: flex;
   align-items: center;
-  gap: 0.65em;
+  gap: var(--s13);
   cursor: pointer;
 }
 .preferences input {
@@ -452,23 +540,23 @@ dialog:has(.preferences) .close {
 }
 .preferences input[type="checkbox"] {
   flex: none;
-  width: 1.2em;
-  height: 1.2em;
+  width: calc(var(--s21) * var(--zoom));
+  height: calc(var(--s21) * var(--zoom));
   font: inherit;
 }
 .preferences input[type="range"] {
   width: 100%;
-  height: 32px;
-  margin-bottom: 4px;
+  height: var(--s34);
+  margin-bottom: var(--s5);
 }
 .preferences label:has(input) {
   border-top: 1px solid #0004;
-  min-height: 44px;
-  padding-block: 4px;
+  min-height: var(--target);
+  padding-block: var(--s5);
 }
 .preferences [role="status"]:not(:empty) {
   text-align: center;
-  margin-top: 6px;
+  margin-top: var(--s5);
 }
 [data-contrast="true"] {
   --ink: black;
@@ -534,28 +622,11 @@ footer {
 }
 
 .privacy {
-  margin: 0 1rem 1rem;
+  margin: 0 var(--s13) var(--s5);
   min-width: 0;
   text-decoration: underline;
   text-underline-offset: 0.2em;
-  font-size: 0.85em;
-  min-height: 44px;
-}
-
-@media (min-width: 800px) {
-  .site {
-    display: grid;
-    grid-template-rows: 1fr auto;
-    min-height: 100svh;
-  }
-  /* Réserver la place de l’en-tête et du pied de page sans limiter la hauteur du texte. */
-  .orbit {
-    max-height: max(240px, calc(82svh - 104px));
-    justify-self: center;
-  }
-  .privacy {
-    margin-bottom: 0.3rem;
-  }
+  font-size: calc(1rem * var(--zoom));
 }
 
 /* Les étoiles partent du poing ou du centre de l’intro. */
