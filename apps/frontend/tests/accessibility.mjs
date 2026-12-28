@@ -298,8 +298,26 @@ try {
         `${id} à ${width} × ${height}`,
       );
       if (width >= 1024) {
-        assert.equal(await page.evaluate(() => scrollY), before);
+        assert.equal(
+          await page.evaluate(() => scrollY),
+          before,
+          `Défilement à l’ouverture de ${id} (${width} × ${height})`,
+        );
         await key("Escape");
+        // Échap masque la modale avant le traitement de l’événement close par le routeur.
+        await page.waitForFunction((id) => {
+          const button = document.getElementById(id);
+          return (
+            !location.hash &&
+            button.getAttribute("aria-expanded") === "false" &&
+            document.activeElement === button
+          );
+        }, id);
+        assert.equal(
+          await page.evaluate(() => scrollY),
+          before,
+          `Défilement à la fermeture de ${id} (${width} × ${height})`,
+        );
       } else {
         await panel.locator("summary").click();
         await panel.locator("ul").waitFor();
