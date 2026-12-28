@@ -85,7 +85,7 @@ async function checkLayout() {
   await page.setViewportSize(initial);
 }
 async function focused(locator) {
-  assert.ok(await locator.evaluate((el) => el === document.activeElement), String(locator));
+  await locator.and(page.locator(":focus")).waitFor();
 }
 try {
   await page.goto("/");
@@ -222,6 +222,16 @@ try {
   for (const width of [320, 375, 390, 768, 1024, 1440, 1920]) {
     await page.setViewportSize({ width, height: 900 });
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+    if (width <= 390) {
+      const offset = await page.locator(".choices").evaluate((group) => {
+        const center = (el) => {
+          const box = el.getBoundingClientRect();
+          return box.left + box.width / 2;
+        };
+        return center(group.querySelector("button")) - center(group.querySelector("a"));
+      });
+      assert.ok(Math.abs(offset) < 1, `Centrage des actions à ${width}px`);
+    }
     const columns = width >= 1024 ? 3 : width >= 768 ? 2 : 1;
     const boxes = await page.locator(".offer").evaluateAll((cards) =>
       cards.map((card) => {
@@ -376,11 +386,12 @@ try {
   }
   await page.waitForTimeout(1500);
   const finalFrame = await first.screenshot();
+  const framePosition = await page.evaluate(() => window.scrollY);
   await page.evaluate(() => scrollTo(0, 0));
   await page.waitForFunction(
     () => document.querySelector(".method").getBoundingClientRect().top > innerHeight,
   );
-  await first.scrollIntoViewIfNeeded();
+  await page.evaluate((y) => window.scrollTo(0, y), framePosition);
   await page.waitForTimeout(120);
   assert.ok(finalFrame.equals(await first.screenshot()), "L’éclosion se rejoue au défilement");
   await first.hover();
@@ -464,6 +475,15 @@ try {
   await page.locator(".intro").waitFor();
   await focused(page.locator("main"));
   assert.deepEqual(errors, []);
+} catch (error) {
+  if (process.env.GITHUB_ACTIONS) {
+    const line = error.stack?.match(/accessibility\.mjs:(\d+)/)?.[1];
+    if (line)
+      console.error(
+        `::error file=apps/frontend/tests/accessibility.mjs,line=${line}::Échec du contrôle Playwright à la ligne ${line}`,
+      );
+  }
+  throw error;
 } finally {
   await browser.close();
 }
