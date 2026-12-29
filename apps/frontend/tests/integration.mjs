@@ -2,6 +2,19 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import server from "../dist/server/server.js";
 
+test("le formulaire Contact est rendu côté serveur avec le motif demandé", async () => {
+  const response = await server.fetch(
+    new Request("http://localhost:3000/contact?service=securite", {
+      headers: { Accept: "text/html" },
+    }),
+  );
+  assert.equal(response.status, 200);
+  const html = await response.text();
+  assert.match(html, /<option value="securite" selected/);
+  assert.match(html, /action="\/api\/contact"/);
+  assert.doesNotMatch(html, /MAILER_DSN|smtps:\/\//);
+});
+
 const healthRequest = () => new Request("http://localhost:3000/api/health");
 
 test("le backoffice utilise uniquement l’origine configurée et ne met rien en cache", async () => {

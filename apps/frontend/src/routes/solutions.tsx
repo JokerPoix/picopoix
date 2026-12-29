@@ -41,7 +41,5 @@ export const Route = createFileRoute("/solutions")({
       },
     ],
   }),
-  component: () => (
-    <Site>{(paused, contact) => <Solutions paused={paused} contact={contact} />}</Site>
-  ),
+  component: () => <Site>{(paused) => <Solutions paused={paused} />}</Site>,
 });

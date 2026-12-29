@@ -132,28 +132,29 @@ try {
   await key("Enter");
   await focused(page.locator("main"));
   await key("Tab");
-  await focused(button("Parlons"));
+  await focused(page.locator(".project"));
   await key("Enter");
-  await button("Fermer").waitFor();
-  await focused(button("Fermer"));
-  await button("Préparer").click();
-  await focused(page.locator("#brief"));
-  await page.locator('[aria-invalid="true"]').waitFor();
-  await audit("Projet en erreur");
+  await page.waitForURL("**/contact");
+  await focused(page.locator("main"));
+  await audit("Contact");
+  await button("Envoyer").click();
+  await focused(page.locator("#service"));
+  await audit("Contact en erreur");
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.selectOption("#service", "developpement");
+  await button("Accessibilité").click();
+  await page.locator("#size").press("End");
   await key("Escape");
-  await focused(button("Parlons"));
-  for (const name of ["Contact", "Accessibilité"]) {
-    await button(name).click();
-    await button("Fermer").waitFor();
-    await audit(name);
-    if (name !== "Accessibilité") {
-      await page.locator("#panel-title").click();
-      assert.ok(await button("Fermer").isVisible());
-      await page.mouse.click(5, 5);
-      await button("Fermer").waitFor({ state: "hidden" });
-      await focused(button(name));
-    }
-  }
+  await audit("Contact à 200 %");
+  await button("Accessibilité").click();
+  await button("Réinitialiser").click();
+  await key("Escape");
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goBack();
+  await page.locator(".project").waitFor();
+  await button("Accessibilité").click();
+  await button("Fermer").waitFor();
+  await audit("Accessibilité");
   for (const [width, height] of [
     [680, 470],
     [320, 568],
@@ -226,10 +227,7 @@ try {
   assert.equal(await page.locator("details[open]").count(), 1);
   await page.locator("summary").nth(1).press("Enter");
   assert.equal(await page.locator("details[open]").count(), 2);
-  await button("Parlons").click();
-  await button("Fermer").waitFor();
-  await key("Escape");
-  await focused(button("Parlons"));
+  assert.equal(await page.locator(".profile-contact a").getAttribute("href"), "/contact");
   await button("Accessibilité").click();
   await page.locator("#size").press("End");
   await key("Escape");
@@ -247,7 +245,7 @@ try {
   await focused(page.locator("main"));
   assert.equal(await page.locator("nav [aria-current]").innerText(), "Solutions");
   await audit("Solutions mobile");
-  const discover = page.locator(".choices a");
+  const discover = page.locator('.choices a[href="#prestations"]');
   for (let click = 0; click < 2; click++) {
     await page.evaluate(() => window.scrollTo(0, 0));
     await discover.click();
@@ -283,7 +281,7 @@ try {
           const box = el.getBoundingClientRect();
           return box.left + box.width / 2;
         };
-        return center(group.querySelector("button")) - center(group.querySelector("a"));
+        return center(group.querySelector(".cta")) - center(group.querySelector("a:not(.cta)"));
       });
       assert.ok(Math.abs(offset) < 1, `Centrage des actions à ${width}px`);
     }
@@ -401,9 +399,10 @@ try {
   await page.locator("#detail-audit").waitFor();
   await audit("Fiche audit");
   await page.locator("#detail-audit .cta").click();
-  await page.locator("dialog strong").waitFor();
-  assert.match(await page.locator("dialog strong").innerText(), /Audit/);
-  await key("Escape");
+  await page.waitForURL("**/contact?service=audit");
+  assert.equal(await page.locator("#service").inputValue(), "audit");
+  await page.goBack();
+  await page.locator("#detail-audit").waitFor();
   await page.goBack();
   await page.locator("#detail-audit").waitFor({ state: "hidden" });
   await page.goForward();
@@ -413,12 +412,7 @@ try {
   for (const question of await page.locator(".question").all()) {
     await question.locator("button").press("Space");
     const link = question.locator("a");
-    const hash = new URL(await link.getAttribute("href"), page.url()).hash;
-    await link.click();
-    await page.locator(`${hash}[aria-expanded="true"]`).waitFor();
-    await focused(page.locator("dialog.details[open] .close"));
-    await key("Escape");
-    await page.locator("dialog.details[open]").waitFor({ state: "detached" });
+    assert.match(await link.getAttribute("href"), /^\/contact\?service=/);
   }
   await audit("Accordéon");
   await page.setViewportSize({ width: 390, height: 844 });
@@ -554,6 +548,23 @@ try {
   await button("Accessibilité").click();
   await button("Réinitialiser").click();
   await key("Escape");
+  for (const path of ["/a-propos", "/contact"]) {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.goto(path);
+    await page.locator('[data-paused="false"]').waitFor();
+    await page.locator("h1").click();
+    await page.locator(".winking-head .burst").waitFor({ state: "attached" });
+    assert.equal(
+      await page
+        .locator(".winking-head image")
+        .evaluate((el) => getComputedStyle(el).animationName),
+      "nod",
+    );
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.locator('[data-paused="true"]').waitFor();
+    await page.locator("h1").click();
+    assert.equal(await page.locator(".winking-head .burst").count(), 0);
+  }
   await page.goto("/introuvable");
   await page.getByText("Page introuvable").waitFor();
   assert.match(await page.title(), /Page introuvable/);

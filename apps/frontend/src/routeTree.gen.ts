@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AProposRouteImport } from './routes/a-propos'
 import { Route as AdminRouteImport } from './routes/admin'
+import { Route as ContactRouteImport } from './routes/contact'
 import { Route as SolutionsRouteImport } from './routes/solutions'
 import { Route as ApiHealthRouteImport } from './routes/api/health'
 
@@ -30,6 +31,11 @@ const AdminRoute = AdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ContactRoute = ContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SolutionsRoute = SolutionsRouteImport.update({
   id: '/solutions',
   path: '/solutions',
@@ -45,6 +51,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/a-propos': typeof AProposRoute
   '/admin': typeof AdminRoute
+  '/contact': typeof ContactRoute
   '/solutions': typeof SolutionsRoute
   '/api/health': typeof ApiHealthRoute
 }
@@ -52,6 +59,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/a-propos': typeof AProposRoute
   '/admin': typeof AdminRoute
+  '/contact': typeof ContactRoute
   '/solutions': typeof SolutionsRoute
   '/api/health': typeof ApiHealthRoute
 }
@@ -60,21 +68,31 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/a-propos': typeof AProposRoute
   '/admin': typeof AdminRoute
+  '/contact': typeof ContactRoute
   '/solutions': typeof SolutionsRoute
   '/api/health': typeof ApiHealthRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/a-propos' | '/admin' | '/solutions' | '/api/health'
+  fullPaths:
+    '/' | '/a-propos' | '/admin' | '/contact' | '/solutions' | '/api/health'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/a-propos' | '/admin' | '/solutions' | '/api/health'
-  id: '__root__' | '/' | '/a-propos' | '/admin' | '/solutions' | '/api/health'
+  to: '/' | '/a-propos' | '/admin' | '/contact' | '/solutions' | '/api/health'
+  id:
+    | '__root__'
+    | '/'
+    | '/a-propos'
+    | '/admin'
+    | '/contact'
+    | '/solutions'
+    | '/api/health'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AProposRoute: typeof AProposRoute
   AdminRoute: typeof AdminRoute
+  ContactRoute: typeof ContactRoute
   SolutionsRoute: typeof SolutionsRoute
   ApiHealthRoute: typeof ApiHealthRoute
 }
@@ -102,6 +120,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/contact': {
+      id: '/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/solutions': {
       id: '/solutions'
       path: '/solutions'
@@ -123,6 +148,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AProposRoute: AProposRoute,
   AdminRoute: AdminRoute,
+  ContactRoute: ContactRoute,
   SolutionsRoute: SolutionsRoute,
   ApiHealthRoute: ApiHealthRoute,
 }

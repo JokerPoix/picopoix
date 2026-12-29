@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import type { Service } from "../solutions";
+
 import { Orbit } from "./Orbit";
 import { Preferences, usePreferences } from "./Preferences";
 import { Wake } from "./Wake";
@@ -9,16 +9,11 @@ import { Welcome } from "./Welcome";
 export const introduction =
   "De l’audit de vos besoins à l’installation de votre matériel, jusqu’à l’automatisation et l’IA, PicoPoix accompagne les TPE et PME de Montpellier.";
 
-type Panel = "Confidentialité" | "Accessibilité" | "Votre projet";
+type Panel = "Confidentialité" | "Accessibilité";
 
-type Content = (paused: boolean, contact: (service?: Service) => void) => React.ReactNode;
+type Content = (paused: boolean, privacy: () => void) => React.ReactNode;
 
 export function Site({ missing = false, children }: { missing?: boolean; children?: Content }) {
-  const [service, setService] = useState<Service>();
-  function contact(selected?: Service) {
-    setService(selected);
-    setPanel("Votre projet");
-  }
   const dialog = useRef<HTMLDialogElement>(null);
   const [panel, setPanel] = useState<Panel | null>(null);
   const preferences = usePreferences();
@@ -97,7 +92,7 @@ export function Site({ missing = false, children }: { missing?: boolean; childre
               </g>
             </svg>
           </Link>
-          <nav aria-label="Navigation principale" data-dialog={panel === "Votre projet"}>
+          <nav aria-label="Navigation principale">
             <Link to="/" activeOptions={{ exact: true, includeSearch: false }}>
               Accueil
             </Link>
@@ -105,14 +100,9 @@ export function Site({ missing = false, children }: { missing?: boolean; childre
               Solutions
             </Link>
             <Link to="/a-propos">Les coulisses</Link>
-            <button
-              type="button"
-              aria-haspopup="dialog"
-              aria-expanded={panel === "Votre projet"}
-              onClick={() => contact()}
-            >
+            <Link to="/contact" search={{}} activeOptions={{ includeSearch: false }}>
               Contact
-            </button>
+            </Link>
           </nav>
           <button
             type="button"
@@ -138,7 +128,7 @@ export function Site({ missing = false, children }: { missing?: boolean; childre
 
         <main className={children ? "solutions" : undefined} id="contenu" tabIndex={-1}>
           {children ? (
-            children(paused, contact)
+            children(paused, () => setPanel("Confidentialité"))
           ) : missing ? (
             <>
               <h1>Page introuvable</h1>
@@ -154,14 +144,9 @@ export function Site({ missing = false, children }: { missing?: boolean; childre
                   <em>digitales,</em>
                 </h1>
                 <p className="intro">{introduction}</p>
-                <button
-                  type="button"
-                  className="cta project"
-                  aria-haspopup="dialog"
-                  onClick={() => contact()}
-                >
+                <Link className="cta project" to="/contact" search={{}}>
                   Parlons de votre projet ↗
-                </button>
+                </Link>
               </div>
               <Orbit paused={paused} />
             </>
@@ -189,13 +174,15 @@ export function Site({ missing = false, children }: { missing?: boolean; childre
               demandes de contact de la page Solutions, sans cookie ni identifiant visiteur. Umami
               ne reçoit pas votre adresse IP.
             </p>
+            <p>
+              Les informations du formulaire sont envoyées par e-mail à contact@picopoix.fr via
+              OVHcloud pour répondre à votre demande. Elles ne sont pas transmises à Umami. Pour
+              exercer vos droits, écrivez à cette adresse.
+            </p>
             <p>Pour ne pas être compté, activez Global Privacy Control ou Do Not Track.</p>
             <p>Vos réglages d’accessibilité et d’animation restent sur votre appareil.</p>
           </>
         )}
-        <div hidden={panel !== "Votre projet"}>
-          <ProjectBrief service={service} />
-        </div>
       </dialog>
       <footer>
         <button
@@ -208,60 +195,5 @@ export function Site({ missing = false, children }: { missing?: boolean; childre
         </button>
       </footer>
     </div>
-  );
-}
-
-function ProjectBrief({ service }: { service: Service | undefined }) {
-  const [brief, setBrief] = useState("");
-
-  const [error, setError] = useState("");
-  const input = useRef<HTMLTextAreaElement>(null);
-  return (
-    <form
-      noValidate
-      onSubmit={(event) => {
-        event.preventDefault();
-        if (!brief.trim() || brief.length > 1000) {
-          setError(
-            !brief.trim()
-              ? "Décrivez votre projet en quelques mots."
-              : "Réduisez votre texte à 1 000 caractères maximum.",
-          );
-          input.current?.focus();
-          return;
-        }
-        window.location.href = `mailto:?subject=Projet%20PicoPoix${service ? encodeURIComponent(` — ${service.title}`) : ""}&body=${encodeURIComponent(brief)}`;
-      }}
-    >
-      {service && (
-        <p>
-          <strong>{service.title}</strong>
-        </p>
-      )}
-      <label htmlFor="brief">Qu’aimeriez-vous simplifier ? (obligatoire)</label>
-      <p id="hint">
-        1 000 caractères maximum. Vous ajouterez le destinataire dans votre messagerie.
-      </p>
-      <textarea
-        id="brief"
-        ref={input}
-        rows={4}
-        required
-        aria-invalid={!!error}
-        aria-describedby="hint error"
-        placeholder="Aujourd’hui, notre équipe passe du temps à…"
-        value={brief}
-        onChange={(event) => {
-          setBrief(event.target.value);
-          setError("");
-        }}
-      />
-      <div id="error" role="alert">
-        {error}
-      </div>
-      <button type="submit" className="cta">
-        Préparer un e-mail ↗
-      </button>
-    </form>
   );
 }

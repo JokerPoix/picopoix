@@ -1,6 +1,7 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { OrbitDecor } from "../components/Orbit";
 import { Site } from "../components/Site";
+import { WinkingHead } from "../components/WinkingHead";
 import layout from "../solutions.css?url";
 import profile from "../profile.css?url";
 
@@ -55,7 +56,7 @@ function CvLink() {
 function Profile() {
   return (
     <Site>
-      {(_, contact) => (
+      {(paused) => (
         <>
           <section className="overview profile">
             <div>
@@ -78,7 +79,9 @@ function Profile() {
                 <OrbitDecor />
               </svg>
               <img src="/raphael.png" alt="Raphaël Hauteville" width="377" height="377" />
-              <img src="/mascottes/03-proposer.webp" alt="" width="512" height="512" />
+              <svg className="portrait-head" viewBox="-122 -122 244 244" aria-hidden="true">
+                <WinkingHead paused={paused} />
+              </svg>
             </div>
           </section>
           <section className="projects">
@@ -200,9 +203,9 @@ function Profile() {
             <h2>
               Un projet à Montpellier <em>ou à distance ?</em>
             </h2>
-            <button className="cta" type="button" aria-haspopup="dialog" onClick={() => contact()}>
+            <Link className="cta" to="/contact" search={{}}>
               Parlons de votre projet ↗
-            </button>
+            </Link>
           </section>
         </>
       )}

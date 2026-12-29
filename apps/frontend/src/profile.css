@@ -22,18 +22,21 @@
   width: 100%;
   max-height: none;
 }
-.portrait img {
+.portrait img,
+.portrait-head {
   position: absolute;
   height: auto;
 }
-.portrait img:first-of-type {
+.portrait img {
   width: 69%;
   left: 15.5%;
   top: 9%;
   border: var(--s5) solid var(--cream);
   border-radius: 50%;
 }
-.portrait img:last-child {
+.portrait-head {
+  overflow: visible;
+  pointer-events: none;
   width: 34%;
   right: 2%;
   bottom: 0;
@@ -57,6 +60,11 @@
 .study strong {
   color: var(--gold);
   font-weight: bold;
+}
+.work small {
+  font-size: calc(5em / 3);
+  line-height: 1.15;
+  text-wrap: balance;
 }
 .career {
   display: grid;

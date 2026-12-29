@@ -1,0 +1,19 @@
+parameters:
+    env(MAILER_DSN): 'null://null'
+
+framework:
+    mailer:
+        dsn: '%env(MAILER_DSN)%'
+        message_bus: false
+    lock: 'flock'
+    rate_limiter:
+        contact:
+            policy: fixed_window
+            limit: 5
+            interval: '15 minutes'
+            lock_factory: lock.factory
+
+when@test:
+    framework:
+        mailer:
+            dsn: 'null://null'

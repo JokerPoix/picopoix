@@ -19,9 +19,19 @@
 	handle /api/health {
 		reverse_proxy frontend:3000
 	}
+	handle /api/contact {
+		request_body {
+			max_size 12288
+		}
+		reverse_proxy backend:8080 {
+			header_up X-Real-IP {remote_host}
+		}
+	}
 	@api path /api /api/*
 	handle @api {
-		reverse_proxy backend:8080
+		reverse_proxy backend:8080 {
+			header_up X-Real-IP {remote_host}
+		}
 	}
 	handle {
 		reverse_proxy frontend:3000

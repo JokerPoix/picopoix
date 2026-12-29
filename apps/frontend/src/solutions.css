@@ -142,6 +142,11 @@
   gap: var(--s8) var(--s21);
   margin-top: var(--block);
 }
+.solutions .cta {
+  color: var(--ink);
+  justify-content: center;
+  text-align: center;
+}
 .choices a {
   -webkit-tap-highlight-color: transparent;
 }
