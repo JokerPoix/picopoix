@@ -43,7 +43,7 @@ export function Orbit({ paused }: { paused: boolean }) {
     <svg ref={scene} className="orbit" viewBox="0 0 700 600" aria-hidden="true">
       <OrbitDecor />
       <g transform="translate(350 300)">
-        <circle r="244" fill="currentColor" />
+        <circle r="244" fill="white" />
         <Mascot />
         {!paused && burst > 0 && (
           <g transform="translate(131 -132)">

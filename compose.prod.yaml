@@ -54,6 +54,7 @@ services:
     image: ${BACKEND_IMAGE:-picopoix-backend:unconfigured}
     environment:
       APP_SECRET: ${APP_SECRET:?APP_SECRET absent}
+      MAILER_DSN: ${MAILER_DSN:-null://null}
     healthcheck:
       test: ["CMD", "php", "-r", "exit(file_get_contents('http://127.0.0.1:8080/api/health') === false ? 1 : 0);"]
       interval: 20s

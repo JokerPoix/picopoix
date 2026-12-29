@@ -4,7 +4,6 @@ import { problems, services, steps, type Service } from "../solutions";
 import { Friend, Tool } from "./Garden";
 import { Orbit } from "./Orbit";
 
-type Contact = (service?: Service) => void;
 type Action =
   | "solutions_service_open"
   | "solutions_service_contact"
@@ -37,7 +36,7 @@ function playStep(button: HTMLButtonElement) {
   }
 }
 
-export function Solutions({ paused, contact }: { paused: boolean; contact: Contact }) {
+export function Solutions({ paused }: { paused: boolean }) {
   const method = useRef<HTMLOListElement>(null);
   useEffect(() => {
     const list = method.current;
@@ -82,11 +81,6 @@ export function Solutions({ paused, contact }: { paused: boolean; contact: Conta
     return () => observer.disconnect();
   }, [paused]);
 
-  function discuss(service?: Service) {
-    if (service) track("solutions_service_contact", service.id);
-    else track("solutions_contact_click");
-    contact(service);
-  }
   return (
     <>
       <section className="overview">
@@ -100,15 +94,20 @@ export function Solutions({ paused, contact }: { paused: boolean; contact: Conta
             accompagnons dans l’évolution de votre informatique, selon vos besoins et votre budget.
           </p>
           <div className="choices">
-            <button type="button" className="cta" aria-haspopup="dialog" onClick={() => discuss()}>
+            <Link
+              className="cta"
+              to="/contact"
+              search={{}}
+              onClick={() => track("solutions_contact_click")}
+            >
               Parlons de vos besoins ↗
-            </button>
+            </Link>
             <a href="#prestations">Découvrir nos solutions ↓</a>
           </div>
         </div>
         <Orbit paused={paused} />
       </section>
-      <Offers contact={discuss} paused={paused} />
+      <Offers paused={paused} />
       <Questions />
       <section className="method">
         <h2>
@@ -142,26 +141,79 @@ export function Solutions({ paused, contact }: { paused: boolean; contact: Conta
           ))}
         </ol>
       </section>
-      <section className="closing">
-        <div>
-          <h2>
-            Faisons germer <em>votre projet.</em>
-          </h2>
-          <p>
-            Une difficulté informatique, une idée ou simplement besoin d’un avis ? Échangeons sur
-            vos besoins.
-          </p>
-          <button type="button" className="cta" aria-haspopup="dialog" onClick={() => discuss()}>
-            Parlons de votre projet ↗
-          </button>
-        </div>
-        <Friend wink />
-      </section>
+      <Closing paused={paused} />
     </>
   );
 }
 
-function Offers({ contact, paused }: { contact: Contact; paused: boolean }) {
+function Closing({ paused }: { paused: boolean }) {
+  const navigate = useNavigate();
+  const [phase, setPhase] = useState<"idle" | "loading" | "playing" | "failed">("idle");
+  const art = useRef<HTMLDivElement>(null);
+
+  function start(event: React.MouseEvent<HTMLAnchorElement>) {
+    if (event.button || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+    if (phase === "idle") track("solutions_contact_click");
+    if (paused) return;
+    event.preventDefault();
+    if (phase !== "idle") return;
+    art.current?.scrollIntoView({ block: "nearest", behavior: "instant" });
+    setPhase("loading");
+  }
+
+  useEffect(() => {
+    if (phase === "idle") return;
+    const contact = () => void navigate({ to: "/contact", search: {} });
+    if (paused || phase === "failed") return contact();
+    // Les 137 images de PicoPoix-transparent.gif durent 5,17 s. Limiter aussi l'attente réseau.
+    const timer = window.setTimeout(contact, phase === "playing" ? 5170 : 8000);
+    return () => window.clearTimeout(timer);
+  }, [phase, paused, navigate]);
+
+  return (
+    <section className="closing">
+      <div>
+        <h2>
+          Faisons germer <em>votre projet.</em>
+        </h2>
+        <p>
+          Une difficulté informatique, une idée ou simplement besoin d’un avis ? Échangeons sur vos
+          besoins.
+        </p>
+        <Link
+          className="cta"
+          to="/contact"
+          search={{}}
+          onClick={start}
+          aria-busy={phase !== "idle"}
+        >
+          Parlons de votre projet ↗
+        </Link>
+      </div>
+      <div ref={art} className="project-soil" aria-hidden="true">
+        <img
+          width="560"
+          height="320"
+          alt=""
+          src="/mascottes/terre.gif"
+          hidden={phase === "playing"}
+        />
+        {phase !== "idle" && !paused && (
+          <img
+            width="560"
+            height="320"
+            alt=""
+            src="/mascottes/PicoPoix-transparent.gif"
+            onLoad={() => setPhase("playing")}
+            onError={() => setPhase("failed")}
+          />
+        )}
+      </div>
+    </section>
+  );
+}
+
+function Offers({ paused }: { paused: boolean }) {
   const hash = useLocation({ select: (l) => l.hash });
   const navigate = useNavigate();
   const [desktop, setDesktop] = useState(false);
@@ -297,14 +349,14 @@ function Offers({ contact, paused }: { contact: Contact; paused: boolean }) {
                     {list}
                   </details>
                 )}
-                <button
+                <Link
                   className="cta"
-                  type="button"
-                  aria-haspopup="dialog"
-                  onClick={() => contact(service)}
+                  to="/contact"
+                  search={{ service: id }}
+                  onClick={() => track("solutions_service_contact", id)}
                 >
                   {service.contact} ↗
-                </button>
+                </Link>
               </Surface>
             </Fragment>
           );
@@ -350,11 +402,11 @@ function Questions() {
               <div id={id} hidden={!open}>
                 <p>{answer}</p>
                 <Link
-                  to="/solutions"
-                  hash={service}
-                  onClick={() => track("solutions_service_open", service)}
+                  to="/contact"
+                  search={{ service }}
+                  onClick={() => track("solutions_service_contact", service)}
                 >
-                  {services.find((s) => s.id === service)?.title} ↑
+                  {services.find((s) => s.id === service)?.contact} ↗
                 </Link>
               </div>
             </div>

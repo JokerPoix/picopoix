@@ -1,0 +1,329 @@
+.contact {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 42fr) minmax(0, 54fr);
+  align-items: center;
+  gap: 4%;
+  text-align: left;
+  line-height: 1.45;
+  padding-block: clamp(var(--s21), 4svh, var(--s55));
+}
+.contact-lead h1 {
+  font-size: calc(clamp(var(--s34), 5.25cqw, var(--title-limit)) * var(--zoom));
+  line-height: 1.02;
+  letter-spacing: -0.045em;
+  margin-block: var(--s13) var(--s21);
+}
+.contact-lead p {
+  max-width: 37ch;
+  margin: 0;
+  font-size: calc(var(--lead) * var(--zoom));
+  text-wrap: pretty;
+}
+.contact-lead .tag {
+  font-weight: bold;
+  font-size: inherit;
+  color: var(--gold);
+  letter-spacing: 0.04em;
+}
+.contact-lead a,
+.send {
+  display: inline-flex;
+  align-items: center;
+  font-weight: bold;
+  gap: var(--s8);
+  max-width: 100%;
+  min-height: var(--target);
+}
+.contact-lead a {
+  color: inherit;
+  text-underline-offset: 0.24em;
+  margin-top: var(--s8);
+  text-decoration: none;
+}
+.contact-lead a:hover {
+  color: var(--gold);
+}
+.contact svg {
+  flex-shrink: 0;
+  color: var(--gold);
+}
+.contact-art {
+  overflow: visible;
+  pointer-events: none;
+  display: block;
+  width: 92%;
+  height: clamp(11rem, 30svh, 19.5rem);
+  margin-top: var(--s8);
+}
+.mail-orbit {
+  offset-path: ellipse(199px 56px at 0 0);
+  offset-rotate: 0deg;
+  animation: mail-orbit 1.5s linear 2.7s infinite;
+}
+.mail-launch {
+  animation: mail-launch 0.4s ease-in-out 2.3s both;
+}
+.mail-opening {
+  animation: mail-align 0.6s ease-in-out;
+}
+@keyframes mail-align {
+  from {
+    y: -127px;
+  }
+  to {
+    y: -147px;
+  }
+}
+@keyframes mail-launch {
+  from {
+    transform: translateX(-199px);
+  }
+  to {
+    transform: scale(0.31);
+  }
+}
+@keyframes mail-orbit {
+  to {
+    offset-distance: 100%;
+  }
+}
+.request {
+  --gap: clamp(var(--s13), 2.25svh, var(--s21));
+  background: var(--cream);
+  color: var(--ink);
+  padding: var(--block);
+  border-radius: var(--s34);
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--gap);
+  font-size: calc(1rem * var(--zoom));
+}
+.request-heading,
+.request-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--s13);
+  flex-wrap: wrap;
+}
+.request h2 {
+  margin: 0;
+  font-size: calc(clamp(var(--s21), 2.2cqw, var(--s34)) * var(--zoom));
+  line-height: 1.15;
+  letter-spacing: -0.04em;
+}
+.request fieldset,
+.contact-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--gap);
+  min-width: 0;
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.contact-row {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.request label {
+  font-weight: bold;
+  min-width: 0;
+  display: block;
+}
+.request :is(input, textarea, select) {
+  display: block;
+  min-width: 0;
+  width: 100%;
+  padding: 0.72rem var(--s13);
+  margin: var(--s5) 0 0;
+  border: 1px solid #857763;
+  border-radius: var(--s13);
+  background: #fff9ed;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 400;
+  line-height: 1.3;
+}
+.request :is(input, textarea)::placeholder {
+  color: #655b50;
+}
+.request select {
+  cursor: pointer;
+  white-space: normal;
+  field-sizing: content;
+  min-height: var(--target);
+}
+.request textarea {
+  height: clamp(6rem, 13svh, 10rem);
+  resize: vertical;
+}
+.request small,
+.field-error {
+  font-size: 0.875em;
+}
+#counter {
+  float: right;
+}
+.request-bottom small {
+  flex: 1 1 13rem;
+}
+.request-bottom button[type="button"] {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  min-height: 1.75rem;
+}
+.send {
+  background: var(--ink);
+  color: var(--cream);
+  padding: var(--s13) var(--s21);
+  border-radius: 100vmax;
+  justify-content: center;
+}
+.send:hover {
+  color: var(--gold);
+}
+.send:disabled {
+  cursor: wait;
+}
+.request :focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+.request [aria-invalid="true"] {
+  border: 2px solid #a5311f;
+}
+.field-error {
+  display: block;
+  color: #9b2717;
+  font-weight: bold;
+}
+.request p {
+  margin: 0;
+  font-weight: bold;
+}
+.field-error:empty,
+.request p:empty {
+  display: none;
+}
+.trap {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+[data-contrast="true"] .request :is(input, select, textarea) {
+  background: white;
+  border: 2px solid black;
+}
+@media (height < 50rem) {
+  .contact {
+    padding-block: var(--s13);
+  }
+  .request {
+    --gap: var(--s13);
+    padding-block: var(--s21);
+  }
+  .contact-art {
+    height: clamp(8rem, 24svh, 11.625rem);
+  }
+  .contact-lead h1 {
+    font-size: calc(min(4rem, 5.25cqw) * var(--zoom));
+  }
+}
+@container (width < 64em) {
+  .request-bottom .send {
+    width: 100%;
+  }
+}
+@container (width < 53em) {
+  .contact {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s21);
+  }
+  .contact-lead {
+    display: grid;
+    align-items: center;
+    grid-template-columns: minmax(0, 1fr) 35%;
+  }
+  .contact-lead h1 {
+    font-size: calc(clamp(2rem, 8cqw, 3rem) * var(--zoom));
+    margin: 0;
+  }
+  .contact-scene {
+    aspect-ratio: 420 / 268;
+  }
+  .contact-art {
+    width: 100%;
+    height: auto;
+    margin: 0;
+  }
+  .contact-art:has(.mail-flight) {
+    position: fixed;
+    inset: 0;
+    z-index: 2;
+    margin: auto;
+    width: min(94vw, 26rem, 120svh);
+    padding: var(--s21);
+    background: var(--ink);
+    border-radius: var(--s34);
+    box-shadow: 0 0 0 100vmax #0006;
+  }
+}
+@container (width < 40em) {
+  .contact {
+    gap: var(--s13);
+    padding-block: var(--s13);
+  }
+  .contact-lead p {
+    display: none;
+  }
+  .contact-lead a {
+    font-size: 0.9em;
+    margin: 0;
+  }
+  .request {
+    --gap: 0.625rem;
+    padding: var(--s21);
+    border-radius: var(--s21);
+  }
+  .request-heading {
+    gap: var(--s5);
+  }
+  .contact-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .request textarea {
+    height: 5.25rem;
+  }
+  .request :is(input, select) {
+    padding-block: 0.6rem;
+  }
+}
+@supports not (field-sizing: content) {
+  @container (width < 24em) {
+    .request select {
+      min-height: calc(2lh + 1.5rem);
+    }
+  }
+  @container (width < 16em) {
+    .request select {
+      min-height: calc(4lh + 1.5rem);
+    }
+  }
+}
+@container (width < 19em) {
+  .contact-lead {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .contact-scene {
+    width: 7rem;
+    justify-self: center;
+  }
+  .request {
+    padding: var(--s13);
+  }
+}
