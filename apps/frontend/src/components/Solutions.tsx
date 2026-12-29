@@ -141,27 +141,75 @@ export function Solutions({ paused }: { paused: boolean }) {
           ))}
         </ol>
       </section>
-      <section className="closing">
-        <div>
-          <h2>
-            Faisons germer <em>votre projet.</em>
-          </h2>
-          <p>
-            Une difficulté informatique, une idée ou simplement besoin d’un avis ? Échangeons sur
-            vos besoins.
-          </p>
-          <Link
-            className="cta"
-            to="/contact"
-            search={{}}
-            onClick={() => track("solutions_contact_click")}
-          >
-            Parlons de votre projet ↗
-          </Link>
-        </div>
-        <Friend wink />
-      </section>
+      <Closing paused={paused} />
     </>
+  );
+}
+
+function Closing({ paused }: { paused: boolean }) {
+  const navigate = useNavigate();
+  const [phase, setPhase] = useState<"idle" | "loading" | "playing" | "failed">("idle");
+  const art = useRef<HTMLDivElement>(null);
+
+  function start(event: React.MouseEvent<HTMLAnchorElement>) {
+    if (event.button || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+    if (phase === "idle") track("solutions_contact_click");
+    if (paused) return;
+    event.preventDefault();
+    if (phase !== "idle") return;
+    art.current?.scrollIntoView({ block: "nearest", behavior: "instant" });
+    setPhase("loading");
+  }
+
+  useEffect(() => {
+    if (phase === "idle") return;
+    const contact = () => void navigate({ to: "/contact", search: {} });
+    if (paused || phase === "failed") return contact();
+    // Les 137 images de PicoPoix-transparent.gif durent 5,17 s. Limiter aussi l'attente réseau.
+    const timer = window.setTimeout(contact, phase === "playing" ? 5170 : 8000);
+    return () => window.clearTimeout(timer);
+  }, [phase, paused, navigate]);
+
+  return (
+    <section className="closing">
+      <div>
+        <h2>
+          Faisons germer <em>votre projet.</em>
+        </h2>
+        <p>
+          Une difficulté informatique, une idée ou simplement besoin d’un avis ? Échangeons sur vos
+          besoins.
+        </p>
+        <Link
+          className="cta"
+          to="/contact"
+          search={{}}
+          onClick={start}
+          aria-busy={phase !== "idle"}
+        >
+          Parlons de votre projet ↗
+        </Link>
+      </div>
+      <div ref={art} className="project-soil" aria-hidden="true">
+        <img
+          width="560"
+          height="320"
+          alt=""
+          src="/mascottes/terre.gif"
+          hidden={phase === "playing"}
+        />
+        {phase !== "idle" && !paused && (
+          <img
+            width="560"
+            height="320"
+            alt=""
+            src="/mascottes/PicoPoix-transparent.gif"
+            onLoad={() => setPhase("playing")}
+            onError={() => setPhase("failed")}
+          />
+        )}
+      </div>
+    </section>
   );
 }
 

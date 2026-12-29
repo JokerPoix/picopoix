@@ -224,9 +224,11 @@ try {
   assert.equal(await cv.failure(), null);
   await page.getByText("Mon parcours ↓").click();
   await page.waitForURL("**/a-propos#parcours");
-  assert.equal(await page.locator("details[open]").count(), 1);
-  await page.locator("summary").nth(1).press("Enter");
-  assert.equal(await page.locator("details[open]").count(), 2);
+  assert.equal(await page.locator(".timeline details[open]").count(), 0);
+  await page.locator(".timeline summary").first().click();
+  assert.equal(await page.locator(".timeline details[open]").count(), 1);
+  await page.locator(".timeline summary").nth(1).press("Enter");
+  assert.equal(await page.locator(".timeline details[open]").count(), 2);
   assert.equal(await page.locator(".profile-contact a").getAttribute("href"), "/contact");
   await button("Accessibilité").click();
   await page.locator("#size").press("End");
@@ -503,8 +505,21 @@ try {
     isMobile: true,
     reducedMotion: "no-preference",
   });
+  await phone.goto(new URL("/", page.url()).href);
+  const disc = phone.locator('.orbit circle[r="244"]');
+  const homeDisc = await disc.boundingBox();
   await phone.goto(new URL("/solutions", page.url()).href);
   await phone.locator('[data-paused="false"]').waitFor();
+  assert.equal((await disc.boundingBox()).width, homeDisc.width);
+  assert.equal(await disc.evaluate((el) => getComputedStyle(el).fill), "rgb(255, 255, 255)");
+  const question = phone.locator(".question button").first();
+  assert.equal(
+    await question.evaluate((el) => getComputedStyle(el).webkitTapHighlightColor),
+    "rgba(0, 0, 0, 0)",
+  );
+  await question.tap();
+  assert.equal(await question.getAttribute("aria-expanded"), "true");
+  await question.tap();
   const portraits = phone.locator(".step-art");
   for (const portrait of await portraits.all()) {
     await portrait.evaluate((el) => el.scrollIntoView({ block: "center" }));
@@ -516,6 +531,12 @@ try {
     await portrait.tap();
     assert.equal(await portrait.getAttribute("data-played"), "true");
   }
+  await phone.goto(new URL("/a-propos", page.url()).href);
+  const orbit = await phone.locator(".portrait .orbit").boundingBox();
+  const photo = await phone.locator(".portrait img").boundingBox();
+  assert.ok(Math.abs(homeDisc.width - photo.width) < 1);
+  assert.ok(Math.abs(orbit.x + orbit.width / 2 - photo.x - photo.width / 2) < 1);
+  assert.ok(Math.abs(orbit.y + orbit.height / 2 - photo.y - photo.height / 2) < 1);
   await phone.close();
   await page.goto("/solutions#infrastructure");
   await page.locator("#detail-infrastructure").waitFor();

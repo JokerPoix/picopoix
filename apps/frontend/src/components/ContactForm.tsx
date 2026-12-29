@@ -1,4 +1,4 @@
-import { type FormEvent, useRef, useState } from "react";
+import { type FormEvent, useEffect, useRef, useState } from "react";
 import { services } from "../solutions";
 
 const errors = {
@@ -10,12 +10,31 @@ const errors = {
 type Field = keyof typeof errors;
 const fields = Object.keys(errors) as Field[];
 
-export function ContactForm({ service, privacy }: { service: string; privacy: () => void }) {
+export type Envelope = { url: string; opening: boolean };
+
+async function loadGif(name: string) {
+  try {
+    const response = await fetch(`/mascottes/${name}.gif`, { signal: AbortSignal.timeout(4000) });
+    return response.ok ? await response.blob() : null;
+  } catch {
+    return null;
+  }
+}
+
+type Props = {
+  service: string;
+  privacy: () => void;
+  fly?: (envelope: Envelope | null) => void;
+};
+
+export function ContactForm({ service, privacy, fly }: Props) {
   const [invalid, setInvalid] = useState<Field[]>([]);
   const [count, setCount] = useState(0);
   const [status, setStatus] = useState("");
   const [pending, setPending] = useState(false);
   const sending = useRef(false);
+
+  useEffect(() => () => fly?.(null), [fly]);
 
   function attrs(field: Field) {
     return {
@@ -32,6 +51,44 @@ export function ContactForm({ service, privacy }: { service: string; privacy: ()
       </span>
     );
   }
+  async function animate(form: HTMLFormElement, request: Promise<Response | null>) {
+    if (!fly) return;
+    const closing = await loadGif("enveloppe");
+    if (!closing || !form.isConnected) return;
+    let url = URL.createObjectURL(closing);
+    try {
+      fly({ url, opening: false });
+      const [opening] = await Promise.all([
+        loadGif("ouverture"),
+        request,
+        new Promise((resolve) => setTimeout(resolve, 2300)),
+      ]);
+      const scene = form.closest(".contact");
+      const orbit = scene?.querySelector(".mail-orbit")?.getAnimations()[0];
+      const launch = scene?.querySelector(".mail-launch")?.getAnimations()[0];
+      if (!orbit?.effect || !launch) return;
+
+      // Terminer le tour en cours, avec au moins deux tours de 1,5 s.
+      const current = orbit.effect.getComputedTiming().currentIteration ?? 0;
+      orbit.effect.updateTiming({ iterations: Math.max(2, current + 1) });
+      await orbit.finished;
+      launch.effect?.updateTiming({ delay: 0 });
+      launch.finish();
+      launch.reverse();
+      await launch.finished;
+      if (!opening || !form.isConnected) return;
+      URL.revokeObjectURL(url);
+      url = URL.createObjectURL(opening);
+      fly({ url, opening: true });
+      await new Promise((resolve) => setTimeout(resolve, 2170));
+    } catch {
+      // Une animation interrompue ne change pas le résultat de l’envoi.
+    } finally {
+      URL.revokeObjectURL(url);
+      if (form.isConnected) fly(null);
+    }
+  }
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (sending.current) return;
@@ -59,14 +116,17 @@ export function ContactForm({ service, privacy }: { service: string; privacy: ()
     setPending(true);
     setStatus("Envoi en cours…");
     try {
-      const response = await fetch("/api/contact", {
+      const request = fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(Object.fromEntries(data)),
         credentials: "omit",
         referrerPolicy: "strict-origin",
         signal: AbortSignal.timeout(30000),
-      });
+      }).catch(() => null);
+      const [response] = await Promise.all([request, animate(form, request)]);
+      if (!form.isConnected) return;
+      if (!response) throw new Error();
       if (response.status === 422) {
         const result = await response.json();
         showErrors(fields.filter((field) => result.fields.includes(field)));

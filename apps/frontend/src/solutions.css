@@ -6,6 +6,9 @@
       top: 0;
       z-index: 1;
       background: var(--ink);
+      box-shadow:
+        var(--gutter) 0 var(--ink),
+        calc(-1 * var(--gutter)) 0 var(--ink);
     }
     .solutions :where(button, h2, a, summary) {
       scroll-margin-top: var(--s144);
@@ -78,19 +81,17 @@
 .closing em {
   display: block;
 }
-.overview .orbit {
+.overview > .orbit {
   grid-area: auto;
-  width: 100%;
-  max-height: none;
 }
 @container (width >= 53em) {
   .overview {
-    --art-height: max(15rem, 100svh - var(--header-height) - 2 * var(--s34));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     min-height: calc(100svh - var(--header-height));
     padding-block: var(--s34);
   }
-  .overview > .orbit {
-    max-height: var(--art-height);
+  .overview:not(.profile) h1 {
+    font-size: calc(clamp(var(--s34), 4.65cqw, min(var(--title-limit), 10svh)) * var(--zoom));
   }
   .solutions > .overview + .offers {
     margin-top: 0;
@@ -99,7 +100,6 @@
 @media (height < 48rem) {
   @container (width >= 53em) {
     .overview {
-      --art-height: 65svh;
       padding-block: var(--s21);
     }
     .overview h1 {
@@ -147,7 +147,8 @@
   justify-content: center;
   text-align: center;
 }
-.choices a {
+.choices a,
+.question button {
   -webkit-tap-highlight-color: transparent;
 }
 @container (width < 30em) {
@@ -414,6 +415,11 @@ section.details summary {
 .step-art:disabled {
   cursor: default;
 }
+.project-soil img {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: auto;
+}
 .step-art img {
   display: block;
   width: 100%;
@@ -495,15 +501,19 @@ section.details summary {
 .closing em {
   color: inherit;
 }
-.closing .friend {
-  width: min(90%, 17rem);
+.project-soil {
+  display: grid;
+  width: min(100%, 35rem);
   justify-self: center;
-  transform: rotate(12deg);
+  scroll-margin-top: var(--s144);
+}
+.closing .cta[aria-busy="true"] {
+  cursor: progress;
 }
 .closing .cta {
   margin-top: var(--block);
 }
-.hero .closing .cta:focus-visible {
+.hero .closing a:focus-visible {
   outline-color: var(--ink);
 }
 [data-contrast="true"] .card {
@@ -526,16 +536,24 @@ section.details summary {
     margin-bottom: 0;
   }
 }
+@media (width >= 50rem) {
+  @container (width < 53em) {
+    .overview {
+      --orbit-width: calc((100% - var(--block)) / 2);
+    }
+  }
+  @container (width < 48em) {
+    .overview {
+      --orbit-width: calc((100% - var(--block)) * 13 / 34);
+    }
+  }
+}
 @container (width < 53em) {
   .overview,
   .questions,
   .details:where([open], section:not([hidden])),
   .closing {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .overview .orbit {
-    width: min(70%, 18rem);
-    justify-self: center;
   }
   .overview h1 {
     font-size: calc(clamp(2rem, 8.5cqw, var(--s55)) * var(--zoom));
@@ -548,8 +566,8 @@ section.details summary {
     width: var(--s144);
     margin: var(--s21) auto 0;
   }
-  .closing .friend {
-    width: var(--s144);
+  .closing .project-soil {
+    width: min(100%, 21rem);
     grid-row: 1;
   }
 }

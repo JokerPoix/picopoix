@@ -219,6 +219,10 @@ main:where(:not(.solutions)) {
   padding-block: clamp(var(--s13), 3svh, var(--s55));
   gap: var(--block);
 }
+main {
+  --orbit-height: max(15rem, 94svh - var(--header-height, var(--s89)) - var(--s55));
+  --orbit-width: 100%;
+}
 main:focus-visible {
   outline-offset: var(--s5);
 }
@@ -257,9 +261,12 @@ dialog strong {
   text-align: center;
   padding-inline: var(--block);
 }
+.orbit,
+.portrait {
+  width: min(var(--orbit-width), var(--orbit-height) * 7 / 6);
+  justify-self: center;
+}
 .orbit {
-  width: 100%;
-  max-height: max(15rem, 82svh - var(--s89));
   fill: var(--gold);
   pointer-events: none;
 }
@@ -356,9 +363,6 @@ main:where(:not(.solutions)):not(:has(.orbit)) {
   :root {
     scrollbar-gutter: stable;
   }
-  main > .orbit {
-    max-height: max(15rem, 94svh - var(--header-height, var(--s89)) - var(--s55));
-  }
   /* Au zoom texte, la colonne éditoriale passe à 61,8 % de la place disponible. */
   @container (width < 48em) {
     main:where(:not(.solutions)):has(.orbit) {
@@ -442,10 +446,12 @@ main:where(:not(.solutions)):not(:has(.orbit)) {
   h1 {
     font-size: calc(clamp(var(--s34), 12.5cqw, var(--s55)) * var(--zoom));
   }
-  .orbit {
+  main {
+    --orbit-width: min(94%, 28rem, 48svh);
+    --orbit-height: max(13rem, 100svh - 33rem);
+  }
+  main > .orbit {
     grid-row: 2;
-    width: min(94%, 28rem, 48svh);
-    max-height: max(13rem, 100svh - 33rem);
   }
   .intro {
     max-width: 36ch;

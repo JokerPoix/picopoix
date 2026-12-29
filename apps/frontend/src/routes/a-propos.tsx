@@ -2,8 +2,8 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { OrbitDecor } from "../components/Orbit";
 import { Site } from "../components/Site";
 import { WinkingHead } from "../components/WinkingHead";
-import layout from "../solutions.css?url";
 import profile from "../profile.css?url";
+import layout from "../solutions.css?url";
 
 const title = "Les coulisses | Raphaël Hauteville, fondateur de PicoPoix à Montpellier";
 const description =
@@ -142,7 +142,7 @@ function Profile() {
             </div>
             <div className="timeline">
               <h3>Expériences professionnelles</h3>
-              <details open>
+              <details>
                 <summary>
                   <small>Depuis nov. 2026</small>PicoPoix
                 </summary>

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
-import { services, problems } from "../src/solutions.ts";
+import { problems, services } from "../src/solutions.ts";
 
 const browser = await chromium.launch();
 const page = await browser.newPage({
@@ -83,6 +83,9 @@ try {
   await page.locator("dialog[open]").waitFor();
   await page.keyboard.press("Escape");
   assert.equal(await service.inputValue(), "securite");
+  assert.equal(await page.locator(".mail-flight").count(), 0);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.locator('[data-paused="true"]').waitFor();
   await submit.click();
   await status.filter({ hasText: "non confirmé" }).waitFor();
   assert.equal(await message.inputValue(), "Besoin de sauvegardes");
@@ -90,11 +93,25 @@ try {
   await page.locator("#email:focus").waitFor();
   await submit.click();
   await status.filter({ hasText: "15 minutes" }).waitFor();
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.locator('[data-paused="false"]').waitFor();
   await page.locator(".request").evaluate((form) => {
     form.requestSubmit();
     form.requestSubmit();
   });
+  const flight = page.locator(".mail-flight");
+  await flight.waitFor();
+  const started = Date.now();
+  assert.ok(await submit.isDisabled());
+  const startBox = await flight.locator("image").boundingBox();
+  const opening = flight.locator(".mail-opening");
+  await opening.waitFor({ timeout: 11000 });
+  assert.ok(Date.now() - started >= 5800);
+  await opening.evaluate((image) => Promise.all(image.getAnimations().map((a) => a.finished)));
+  assert.deepEqual(await opening.boundingBox(), startBox);
   await status.filter({ hasText: "bien été envoyé" }).waitFor();
+  assert.ok(Date.now() - started >= 8000);
+  assert.equal(await flight.count(), 0);
   assert.equal(sent.length, 4);
   for (const data of sent)
     assert.deepEqual(data, {
@@ -114,6 +131,30 @@ try {
     if (width >= 1024)
       assert.ok(await submit.evaluate((el) => el.getBoundingClientRect().bottom <= innerHeight));
   }
+  await page.goto("/solutions");
+  const soil = page.locator(".project-soil");
+  const animated = soil.locator('img[src$="PicoPoix-transparent.gif"]');
+  await page.locator(".closing .cta").click();
+  await checkChoice("");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/solutions");
+  await page.locator("dialog#detail-audit").waitFor({ state: "attached" });
+  await soil.scrollIntoViewIfNeeded();
+  assert.equal(await animated.count(), 0);
+  await soil.click();
+  assert.equal(await animated.count(), 0);
+  assert.equal(await page.locator(".closing a").count(), 1);
+  await page.locator(".closing .cta").press("Enter");
+  await animated.evaluate((img) => img.decode());
+  await page.waitForTimeout(4500);
+  assert.equal(new URL(page.url()).pathname, "/solutions");
+  await checkChoice("");
+  await page.goBack();
+  await soil.waitFor();
+  assert.equal(await animated.count(), 0);
+  await page.route("**/mascottes/PicoPoix-transparent.gif", (route) => route.abort());
+  await page.locator(".closing .cta").click();
+  await checkChoice("");
   assert.deepEqual(errors, []);
   console.log("OK Contact : navigation, motifs, validation, échec réseau, reprise et envoi simulé");
 } finally {

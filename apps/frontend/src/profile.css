@@ -11,16 +11,9 @@
   position: relative;
   align-self: center;
 }
-@container (width >= 53em) {
-  .portrait {
-    width: min(100%, var(--art-height) * 7 / 6);
-    justify-self: center;
-  }
-}
 .portrait .orbit {
   display: block;
   width: 100%;
-  max-height: none;
 }
 .portrait img,
 .portrait-head {
@@ -28,10 +21,11 @@
   height: auto;
 }
 .portrait img {
-  width: 69%;
-  left: 15.5%;
-  top: 9%;
-  border: var(--s5) solid var(--cream);
+  width: calc(100% * 488 / 700);
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  border: var(--s5) solid white;
   border-radius: 50%;
 }
 .portrait-head {
@@ -168,10 +162,6 @@
   font-size: calc(var(--s34) * var(--zoom));
 }
 @container (width < 53em) {
-  .portrait {
-    width: min(78%, 20rem);
-    justify-self: center;
-  }
   .work {
     grid-template-columns: 1fr;
   }
