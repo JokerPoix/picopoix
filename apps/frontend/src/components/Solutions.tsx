@@ -85,10 +85,12 @@ export function Solutions({ paused }: { paused: boolean }) {
     <>
       <section className="overview">
         <div>
-          <p className="overline">Les solutions PicoPoix</p>
-          <h1>
-            L’informatique qui <em>grandit avec vous.</em>
-          </h1>
+          <div className="overview-title">
+            <p className="overline">Les solutions PicoPoix</p>
+            <h1>
+              L’informatique qui <em>grandit avec vous.</em>
+            </h1>
+          </div>
           <p>
             Du choix de vos équipements à la création de vos outils numériques, nous vous
             accompagnons dans l’évolution de votre informatique, selon vos besoins et votre budget.

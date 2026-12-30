@@ -45,8 +45,12 @@ async function audit(state) {
 async function checkLayout() {
   const initial = page.viewportSize();
   const solutions = await browser.newPage();
-  await solutions.goto(new URL("/solutions", page.url()).href);
-  await solutions.evaluate(() => document.fonts.ready);
+  const profile = await browser.newPage();
+  await Promise.all([
+    solutions.goto(new URL("/solutions", page.url()).href),
+    profile.goto(new URL("/a-propos", page.url()).href),
+  ]);
+  for (const tab of [solutions, profile]) await tab.evaluate(() => document.fonts.ready);
   const headerBoxes = (tab) =>
     tab.locator("header, header > *, nav > *").evaluateAll((elements) =>
       elements.map((el) => {
@@ -73,6 +77,17 @@ async function checkLayout() {
     await page.setViewportSize({ width, height });
     await solutions.setViewportSize({ width, height });
     assert.deepEqual(await headerBoxes(solutions), await headerBoxes(page), `En-tête à ${width}px`);
+    const homeArt = await page.locator(".orbit").boundingBox();
+    await profile.setViewportSize({ width, height });
+    for (const tab of [solutions, profile]) {
+      const art = await tab.locator(".overview .orbit").boundingBox();
+      for (const axis of ["x", "y", "width", "height"]) {
+        assert.ok(
+          Math.abs(homeArt[axis] - art[axis]) < 1,
+          `Orbite ${tab.url()} ${axis} à ${width} × ${height}`,
+        );
+      }
+    }
     const excess = await page.evaluate(() => {
       const root = document.documentElement;
       return Math.max(
@@ -104,7 +119,7 @@ async function checkLayout() {
     });
     assert.ok(bounds, `Alignement ou cible interactive à ${width} px`);
   }
-  await solutions.close();
+  await Promise.all([solutions.close(), profile.close()]);
   await page.setViewportSize(initial);
 }
 async function focused(locator) {
@@ -190,11 +205,26 @@ try {
   await audit("Mobile");
   assert.equal(await button("Refuser").count(), 0);
   assert.equal(await button("Accepter").count(), 0);
-  await button("Confidentialité").click();
+  await page.getByRole("link", { name: "Confidentialité" }).click();
+  await page.locator(".judge-transition .burst").waitFor();
+  await page.waitForURL("**/confidentialite");
+  await page.locator(".policy").waitFor();
+  const backToTop = page.locator('footer a[href="#top"]');
+  await backToTop.waitFor();
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await backToTop.waitFor({ state: "hidden" });
+  assert.equal(await page.locator("details[open]").count(), 1);
+  await button("Tout déplier").click();
+  await button("Tout replier").waitFor();
+  assert.equal(await page.locator("details[open]").count(), 4);
+  await backToTop.waitFor();
+  await page.setViewportSize({ width: 320, height: 640 });
   await audit("Confidentialité");
-  await page.mouse.click(5, 5);
-  await button("Fermer").waitFor({ state: "hidden" });
-  await focused(button("Confidentialité"));
+  await button("Tout replier").click();
+  await button("Tout déplier").waitFor();
+  assert.equal(await page.locator("details[open]").count(), 0);
+  await page.locator(".back-home").click();
+  await page.locator(".pitch").waitFor();
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.locator('[data-paused="true"]').waitFor();
   await button("Accessibilité").click();

@@ -9,7 +9,10 @@ export function WinkingHead({ paused }: { paused: boolean }) {
       setBurst(0);
       return;
     }
-    const play = () => setBurst((count) => count + 1);
+    const play = (event: MouseEvent) => {
+      if (event.target instanceof Element && event.target.closest(".privacy")) return;
+      setBurst((count) => count + 1);
+    };
     window.addEventListener("click", play, true);
     return () => window.removeEventListener("click", play, true);
   }, [paused]);

@@ -81,27 +81,13 @@
 .closing em {
   display: block;
 }
-.overview > .orbit {
-  grid-area: auto;
-}
 @container (width >= 53em) {
-  .overview {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    min-height: calc(100svh - var(--header-height));
-    padding-block: var(--s34);
-  }
-  .overview:not(.profile) h1 {
-    font-size: calc(clamp(var(--s34), 4.65cqw, min(var(--title-limit), 10svh)) * var(--zoom));
-  }
   .solutions > .overview + .offers {
     margin-top: 0;
   }
 }
 @media (height < 48rem) {
   @container (width >= 53em) {
-    .overview {
-      padding-block: var(--s21);
-    }
     .overview h1 {
       font-size: calc(clamp(var(--s34), 5.65cqw, 10svh) * var(--zoom));
     }
@@ -109,13 +95,10 @@
 }
 @media (height < 30rem) {
   @container (width >= 53em) {
-    .overview {
-      padding-block: var(--s8);
-    }
     .overview .overline {
       margin-bottom: var(--s5);
     }
-    .overview h1 + p,
+    .overview :is(h1, .overview-title) + p,
     .overview .choices {
       margin-top: var(--s8);
     }
@@ -130,7 +113,7 @@
   margin-top: var(--s13);
   max-width: 60ch;
 }
-.overview :where(h1) + p,
+.overview :where(h1, .overview-title) + p,
 .closing p {
   font-size: calc(var(--lead) * var(--zoom));
   margin-top: var(--s21);
@@ -537,9 +520,23 @@ section.details summary {
   }
 }
 @media (width >= 50rem) {
-  @container (width < 53em) {
-    .overview {
-      --orbit-width: calc((100% - var(--block)) / 2);
+  @container (width >= 48em) {
+    .solutions > .overview {
+      --stage-height: calc(100svh - var(--header-height) - var(--footer-space));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      min-height: calc(100svh - var(--header-height));
+      padding-block: 0 var(--footer-space);
+    }
+    .overview > :first-child {
+      padding-block: var(--s13);
+    }
+    /* Centrer sur la même zone que l’accueil même si le texte est plus haut. */
+    .overview > :is(.orbit, .portrait) {
+      align-self: start;
+      margin-top: max(0px, (var(--stage-height) - min(100% * 6 / 7, var(--orbit-height))) / 2);
+    }
+    .overview:not(.profile) h1 {
+      font-size: calc(clamp(var(--s34), 4.65cqw, min(var(--title-limit), 10svh)) * var(--zoom));
     }
   }
   @container (width < 48em) {
@@ -569,6 +566,21 @@ section.details summary {
   .closing .project-soil {
     width: min(100%, 21rem);
     grid-row: 1;
+  }
+}
+@media (width < 50rem) {
+  .overview > :first-child {
+    display: contents;
+  }
+  .overview-title .overline {
+    margin-bottom: var(--s5);
+  }
+  .overview .overview-title h1 {
+    font-size: calc(clamp(1.75rem, 8.5cqw, 2.5rem) * var(--zoom));
+  }
+  .overview .overview-title + p,
+  .overview .choices {
+    margin-top: 0;
   }
 }
 @container (width < 26em) {

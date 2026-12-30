@@ -60,10 +60,12 @@ function Profile() {
         <>
           <section className="overview profile">
             <div>
-              <p className="overline">Derrière PicoPoix</p>
-              <h1>
-                Les <em>coulisses</em>
-              </h1>
+              <div className="overview-title">
+                <p className="overline">Derrière PicoPoix</p>
+                <h1>
+                  Les <em>coulisses</em>
+                </h1>
+              </div>
               <p>
                 Bonjour, moi c’est Raphaël Hauteville, fondateur de PicoPoix et développeur
                 full-stack à Montpellier. Chez PicoPoix, vous travaillez directement avec moi, du

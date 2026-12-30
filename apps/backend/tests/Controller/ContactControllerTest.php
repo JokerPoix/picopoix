@@ -13,12 +13,14 @@ final class ContactControllerTest extends WebTestCase
     private const VALID = ['service' => 'audit', 'email' => 'visiteur@example.org', 'message' => 'Bonjour'];
     private const HEADERS = ['HTTP_ORIGIN' => 'https://picopoix.fr', 'HTTP_SEC_FETCH_SITE' => 'same-origin'];
 
-    public function testDeliveryUsesSubmittedChoice(): void
+    #[\PHPUnit\Framework\Attributes\TestWith(['securite', 'Sécurité et sauvegardes'])]
+    #[\PHPUnit\Framework\Attributes\TestWith(['donnees', 'Mes données chez PicoPoix'])]
+    public function testDeliveryUsesSubmittedChoice(string $service, string $label): void
     {
         $client = static::createClient();
         static::getContainer()->get('cache.rate_limiter')->clear();
         $client->jsonRequest('POST', '/api/contact', [
-            'service' => 'securite',
+            'service' => $service,
             'name' => 'Camille',
             'message' => str_repeat('🌱', 500),
         ] + self::VALID, self::HEADERS + ['REMOTE_ADDR' => '192.0.2.10']);
@@ -31,7 +33,7 @@ final class ContactControllerTest extends WebTestCase
         self::assertEmailHeaderSame($email, 'To', 'contact@picopoix.fr');
         self::assertEmailHeaderSame($email, 'From', 'contact@picopoix.fr');
         self::assertEmailHeaderSame($email, 'Reply-To', 'visiteur@example.org');
-        self::assertSame('[PicoPoix] Sécurité et sauvegardes', $email->getSubject());
+        self::assertSame('[PicoPoix] '.$label, $email->getSubject());
         self::assertEmailTextBodyContains($email, 'Camille');
         self::assertEmailTextBodyContains($email, 'visiteur@example.org');
         self::assertEmailTextBodyContains($email, str_repeat('🌱', 500));

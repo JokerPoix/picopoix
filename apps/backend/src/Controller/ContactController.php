@@ -20,6 +20,7 @@ final class ContactController
         'automatisation' => 'IA et automatisation',
         'infrastructure' => 'Infrastructure et cloud',
         'securite' => 'Sécurité et sauvegardes',
+        'donnees' => 'Mes données chez PicoPoix',
         'autre' => 'Autre demande',
     ];
 

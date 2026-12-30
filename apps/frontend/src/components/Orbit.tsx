@@ -24,7 +24,10 @@ export function Orbit({ paused }: { paused: boolean }) {
     };
 
     function explode(event: MouseEvent) {
-      if (event.target instanceof Element && event.target.closest("dialog, [aria-haspopup]"))
+      if (
+        event.target instanceof Element &&
+        event.target.closest("dialog, [aria-haspopup], .privacy")
+      )
         return;
       setBurst((count) => count + 1);
     }

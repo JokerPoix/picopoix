@@ -1,21 +1,28 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 
 import { Orbit } from "./Orbit";
 import { Preferences, usePreferences } from "./Preferences";
+import { StarBurst } from "./StarBurst";
 import { Wake } from "./Wake";
 import { Welcome } from "./Welcome";
 
 export const introduction =
   "De l’audit de vos besoins à l’installation de votre matériel, jusqu’à l’automatisation et l’IA, PicoPoix accompagne les TPE et PME de Montpellier.";
 
-type Panel = "Confidentialité" | "Accessibilité";
+type Content = (paused: boolean) => React.ReactNode;
 
-type Content = (paused: boolean, privacy: () => void) => React.ReactNode;
-
-export function Site({ missing = false, children }: { missing?: boolean; children?: Content }) {
+export function Site({
+  missing = false,
+  privacyPage = false,
+  children,
+}: {
+  missing?: boolean;
+  privacyPage?: boolean;
+  children?: Content;
+}) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const [panel, setPanel] = useState<Panel | null>(null);
+  const [panel, setPanel] = useState(false);
   const preferences = usePreferences();
   const { settings, paused } = preferences;
 
@@ -53,7 +60,8 @@ export function Site({ missing = false, children }: { missing?: boolean; childre
 
   return (
     <div
-      className="site"
+      id="top"
+      className={privacyPage ? "site policy-page" : "site"}
       data-simple={settings.simple}
       data-spacing={settings.spacing}
       data-underline={settings.underline}
@@ -92,25 +100,31 @@ export function Site({ missing = false, children }: { missing?: boolean; childre
               </g>
             </svg>
           </Link>
-          <nav aria-label="Navigation principale">
-            <Link to="/" activeOptions={{ exact: true, includeSearch: false }}>
-              Accueil
+          {privacyPage ? (
+            <Link className="back-home" to="/">
+              ← Retour à l&rsquo;accueil
             </Link>
-            <Link to="/solutions" activeOptions={{ includeSearch: false }}>
-              Solutions
-            </Link>
-            <Link to="/a-propos">Les coulisses</Link>
-            <Link to="/contact" search={{}} activeOptions={{ includeSearch: false }}>
-              Contact
-            </Link>
-          </nav>
+          ) : (
+            <nav aria-label="Navigation principale">
+              <Link to="/" activeOptions={{ exact: true, includeSearch: false }}>
+                Accueil
+              </Link>
+              <Link to="/solutions" activeOptions={{ includeSearch: false }}>
+                Solutions
+              </Link>
+              <Link to="/a-propos">Les coulisses</Link>
+              <Link to="/contact" search={{}} activeOptions={{ includeSearch: false }}>
+                Contact
+              </Link>
+            </nav>
+          )}
           <button
             type="button"
             className="cta access"
             aria-haspopup="dialog"
             aria-label="Accessibilité"
             title="Accessibilité"
-            onClick={() => setPanel("Accessibilité")}
+            onClick={() => setPanel(true)}
           >
             <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true">
               <circle cx="12" cy="4" r="2.5" fill="currentColor" />
@@ -126,9 +140,13 @@ export function Site({ missing = false, children }: { missing?: boolean; childre
           </button>
         </header>
 
-        <main className={children ? "solutions" : undefined} id="contenu" tabIndex={-1}>
+        <main
+          className={privacyPage ? "policy" : children ? "solutions" : undefined}
+          id="contenu"
+          tabIndex={-1}
+        >
           {children ? (
-            children(paused, () => setPanel("Confidentialité"))
+            children(paused)
           ) : missing ? (
             <>
               <h1>Page introuvable</h1>
@@ -158,42 +176,97 @@ export function Site({ missing = false, children }: { missing?: boolean; childre
         ref={dialog}
         closedby="any"
         aria-labelledby="panel-title"
-        onClose={() => setPanel(null)}
+        onClose={() => setPanel(false)}
       >
-        <h2 id="panel-title">{panel}</h2>
+        <h2 id="panel-title">Accessibilité</h2>
         <form method="dialog">
           <button className="close" type="submit" aria-label="Fermer">
             ×
           </button>
         </form>
-        {panel === "Accessibilité" && <Preferences {...preferences} />}
-        {panel === "Confidentialité" && (
-          <>
-            <p>
-              PicoPoix compte les vues de l’accueil et les clics sur les solutions, questions et
-              demandes de contact de la page Solutions, sans cookie ni identifiant visiteur. Umami
-              ne reçoit pas votre adresse IP.
-            </p>
-            <p>
-              Les informations du formulaire sont envoyées par e-mail à contact@picopoix.fr via
-              OVHcloud pour répondre à votre demande. Elles ne sont pas transmises à Umami. Pour
-              exercer vos droits, écrivez à cette adresse.
-            </p>
-            <p>Pour ne pas être compté, activez Global Privacy Control ou Do Not Track.</p>
-            <p>Vos réglages d’accessibilité et d’animation restent sur votre appareil.</p>
-          </>
-        )}
+        {panel && <Preferences {...preferences} />}
       </dialog>
       <footer>
-        <button
-          className="privacy"
-          type="button"
-          aria-haspopup="dialog"
-          onClick={() => setPanel("Confidentialité")}
-        >
-          Confidentialité
-        </button>
+        {privacyPage ? (
+          <>
+            <span>© PicoPoix</span>
+            <BackToTop />
+          </>
+        ) : (
+          <PrivacyLink paused={paused} />
+        )}
       </footer>
     </div>
+  );
+}
+
+function BackToTop() {
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const update = () =>
+      setVisible(document.documentElement.scrollHeight - window.innerHeight > 64);
+    const observer = new ResizeObserver(update);
+    observer.observe(document.body);
+    window.addEventListener("resize", update);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", update);
+    };
+  }, []);
+
+  return visible ? <a href="#top">Haut de page ↑</a> : null;
+}
+
+function PrivacyLink({ paused }: { paused: boolean }) {
+  const navigate = useNavigate();
+  const [phase, setPhase] = useState<"idle" | "loading" | "playing">("idle");
+
+  useEffect(() => {
+    if (phase === "idle") return;
+    const timer = window.setTimeout(
+      () => void navigate({ to: "/confidentialite" }),
+      paused ? 0 : phase === "playing" ? 1000 : 1500,
+    );
+    return () => window.clearTimeout(timer);
+  }, [phase, paused, navigate]);
+
+  return (
+    <>
+      <Link
+        to="/confidentialite"
+        className="privacy"
+        onClick={(event) => {
+          if (
+            paused ||
+            event.button !== 0 ||
+            event.metaKey ||
+            event.ctrlKey ||
+            event.altKey ||
+            event.shiftKey
+          )
+            return;
+          event.preventDefault();
+          if (phase === "idle") setPhase("loading");
+        }}
+      >
+        Confidentialité
+      </Link>
+      {phase !== "idle" && !paused && (
+        <div className="judge-transition" aria-hidden="true">
+          <img
+            src="/mascottes/juge.webp"
+            alt=""
+            onLoad={() => setPhase("playing")}
+            onError={() => void navigate({ to: "/confidentialite" })}
+          />
+          {phase === "playing" && (
+            <svg aria-hidden="true" viewBox="-160 -160 320 320">
+              <StarBurst />
+            </svg>
+          )}
+        </div>
+      )}
+    </>
   );
 }
