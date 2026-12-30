@@ -56,8 +56,13 @@
 }
 .judge {
   display: block;
+  overflow: visible;
   width: min(100%, max(24rem, 63svh), 55rem);
   margin: var(--s21) auto 0 0;
+}
+.judge .winking-head .burst {
+  transform: scale(0.75);
+  pointer-events: none;
 }
 .judge image {
   filter: drop-shadow(0 0 1px var(--cream));

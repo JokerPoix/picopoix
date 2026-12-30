@@ -209,6 +209,14 @@ try {
   await page.locator(".judge-transition .burst").waitFor();
   await page.waitForURL("**/confidentialite");
   await page.locator(".policy").waitFor();
+  const judgeBurst = page.locator(".judge .burst");
+  await page.locator(".judge image").click();
+  await judgeBurst.waitFor();
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await judgeBurst.waitFor({ state: "detached" });
+  await page.locator(".judge image").click();
+  assert.equal(await judgeBurst.count(), 0);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
   const backToTop = page.locator('footer a[href="#top"]');
   await backToTop.waitFor();
   await page.setViewportSize({ width: 1440, height: 900 });

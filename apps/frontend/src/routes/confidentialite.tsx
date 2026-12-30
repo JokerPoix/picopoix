@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useRef, useState } from "react";
 import { Site } from "../components/Site";
+import { ReactiveMascot } from "../components/WinkingHead";
 import styles from "../confidentialite.css?url";
 
 export const Route = createFileRoute("/confidentialite")({
@@ -71,7 +72,7 @@ function Confidentialite() {
 
   return (
     <Site privacyPage>
-      {() => (
+      {(paused) => (
         <>
           <div>
             <h1>
@@ -107,7 +108,11 @@ function Confidentialite() {
               <use href="#spark" x="374" y="62" />
               <use href="#spark" transform="translate(390 195) scale(.6)" />
               <circle cx="34" cy="193" r="6" fill="var(--gold)" />
-              <image href="/mascottes/juge.webp" x="120" width="200" height="258" />
+              <g transform="translate(286 57)">
+                <ReactiveMascot paused={paused}>
+                  <image href="/mascottes/juge.webp" x="-166" y="-57" width="200" height="258" />
+                </ReactiveMascot>
+              </g>
             </svg>
           </div>
           <section ref={list} aria-labelledby="policy-title">
