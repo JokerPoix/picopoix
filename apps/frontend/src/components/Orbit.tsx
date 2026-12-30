@@ -1,42 +1,40 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { Mascot } from "./Mascot";
-import { StarBurst } from "./StarBurst";
+import { ReactiveMascot } from "./StarBurst";
 
 export function Orbit({ paused }: { paused: boolean }) {
   const scene = useRef<SVGSVGElement>(null);
-  const [burst, setBurst] = useState(0);
 
   useEffect(() => {
     const svg = scene.current;
-    if (!svg || paused) {
-      setBurst(0);
-      return;
-    }
+    const pupils = svg?.querySelector<SVGGElement>(".pupils");
+    if (!svg || !pupils || paused) return;
 
-    const follow = (event: PointerEvent) => {
+    let frame = 0;
+    let clientX = 0;
+    let clientY = 0;
+    const updateEyes = () => {
+      frame = 0;
       const bounds = svg.getBoundingClientRect();
+      if (!bounds.width || !bounds.height) return;
       // Coordonnées du pointeur par rapport au milieu des yeux, dans le repère du SVG.
-      const x = ((event.clientX - bounds.left) * 700) / bounds.width - 381;
-      const y = ((event.clientY - bounds.top) * 600) / bounds.height - 226;
+      const x = ((clientX - bounds.left) * 700) / bounds.width - 381;
+      const y = ((clientY - bounds.top) * 600) / bounds.height - 226;
       const distance = Math.hypot(x, y, 105);
-      svg.style.setProperty("--look-x", `${(x * 19) / distance}px`);
-      svg.style.setProperty("--look-y", `${(y * 23) / distance}px`);
+      pupils.style.translate = `${(x * 19) / distance}px ${(y * 23) / distance}px`;
     };
 
-    function explode(event: MouseEvent) {
-      if (
-        event.target instanceof Element &&
-        event.target.closest("dialog, [aria-haspopup], .privacy")
-      )
-        return;
-      setBurst((count) => count + 1);
-    }
+    const follow = (event: PointerEvent) => {
+      clientX = event.clientX;
+      clientY = event.clientY;
+      if (!frame) frame = requestAnimationFrame(updateEyes);
+    };
 
-    window.addEventListener("click", explode, true);
     window.addEventListener("pointermove", follow);
     window.addEventListener("pointerdown", follow);
     return () => {
-      window.removeEventListener("click", explode, true);
+      cancelAnimationFrame(frame);
+      pupils.style.removeProperty("translate");
       window.removeEventListener("pointermove", follow);
       window.removeEventListener("pointerdown", follow);
     };
@@ -48,11 +46,9 @@ export function Orbit({ paused }: { paused: boolean }) {
       <g transform="translate(350 300)">
         <circle r="244" fill="white" />
         <Mascot />
-        {!paused && burst > 0 && (
-          <g transform="translate(131 -132)">
-            <StarBurst key={burst} />
-          </g>
-        )}
+        <g transform="translate(131 -132)">
+          <ReactiveMascot paused={paused} />
+        </g>
       </g>
     </svg>
   );

@@ -1,5 +1,5 @@
 import { type FormEvent, useEffect, useRef, useState } from "react";
-import { services } from "../solutions";
+import { contactReasons } from "../catalog";
 
 const sendError =
   "Envoi non confirmé. Votre saisie est conservée. Réessayez ou écrivez à contact@picopoix.fr.";
@@ -174,13 +174,11 @@ export function ContactForm({ service, fly }: Props) {
           Motif de votre demande *
           <select {...attrs("service")} required defaultValue={service}>
             <option value="">Choisissez un motif</option>
-            {services.map(({ id, title }) => (
+            {contactReasons.map(({ id, title }) => (
               <option key={id} value={id}>
                 {title.replace(" & ", " et ")}
               </option>
             ))}
-            <option value="donnees">Mes données chez PicoPoix</option>
-            <option value="autre">Autre demande</option>
           </select>
         </label>
         {error("service")}

@@ -146,7 +146,7 @@ header {
   overflow: visible;
 }
 .sprout {
-  transform-origin: 1391px 390px;
+  transform-origin: 1740px 455px;
   transform-box: view-box;
 }
 
@@ -305,8 +305,7 @@ main:where(:not(.solutions)):not(:has(.orbit)) {
 
 .pupils {
   fill: #100e0b;
-  translate: var(--look-x, 18px) var(--look-y, -3px);
-  transition: translate 120ms ease-out;
+  translate: 18px -3px;
 }
 
 #star {
@@ -629,9 +628,6 @@ dialog:has(.preferences) h2 {
 }
 [data-spacing="true"] p {
   margin-bottom: 2em;
-}
-[data-paused="true"] .pupils {
-  transition: none;
 }
 @media (forced-colors: active) {
   .cta,

@@ -23,6 +23,10 @@ export function Wake() {
     let lastMove = -Infinity;
     let x = 0;
     let y = 0;
+    let minX = width;
+    let maxX = 0;
+    let minY = height;
+    let maxY = 0;
 
     function draw(time: number) {
       if (!context) return;
@@ -31,6 +35,9 @@ export function Wake() {
         context.clearRect(0, 0, width, height);
         wave.fill(0);
         previous.fill(0);
+        minX = width;
+        minY = height;
+        maxX = maxY = 0;
         frame = 0;
         return;
       }
@@ -38,8 +45,13 @@ export function Wake() {
       if (time - lastStep < 15) return;
       lastStep = time;
       const fade = Math.min(1, (1400 - age) / 600);
-      for (let row = 1; row < height - 1; row++) {
-        for (let i = row * width + 1; i < (row + 1) * width - 1; i++) {
+      // Chaque pas ne peut atteindre que les cellules voisines de la zone active.
+      minX = Math.max(1, minX - 1);
+      maxX = Math.min(width - 2, maxX + 1);
+      minY = Math.max(1, minY - 1);
+      maxY = Math.min(height - 2, maxY + 1);
+      for (let row = minY; row <= maxY; row++) {
+        for (let i = row * width + minX; i <= row * width + maxX; i++) {
           const left = wave[i - 1] ?? 0;
           const right = wave[i + 1] ?? 0;
           const top = wave[i - width] ?? 0;
@@ -56,7 +68,7 @@ export function Wake() {
         }
       }
       [wave, previous] = [previous, wave];
-      context.putImageData(image, 0, 0);
+      context.putImageData(image, 0, 0, minX, minY, maxX - minX + 1, maxY - minY + 1);
     }
 
     function move(event: PointerEvent) {
@@ -76,6 +88,10 @@ export function Wake() {
           const cx = Math.round(x + ((nextX - x) * step) / steps);
           const cy = Math.round(y + ((nextY - y) * step) / steps);
           if (cx < 4 || cy < 4 || cx >= width - 4 || cy >= height - 4) continue;
+          minX = Math.min(minX, cx - 3);
+          maxX = Math.max(maxX, cx + 3);
+          minY = Math.min(minY, cy - 3);
+          maxY = Math.max(maxY, cy + 3);
           for (let dy = -3; dy <= 3; dy++) {
             for (let dx = -3; dx <= 3; dx++) {
               const i = (cy + dy) * width + cx + dx;
@@ -83,7 +99,7 @@ export function Wake() {
             }
           }
         }
-        if (!frame) frame = requestAnimationFrame(draw);
+        if (!frame && minX <= maxX) frame = requestAnimationFrame(draw);
       }
       lastMove = now;
       x = nextX;

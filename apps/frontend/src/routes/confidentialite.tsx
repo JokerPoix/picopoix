@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useRef, useState } from "react";
 import { Site } from "../components/Site";
-import { ReactiveMascot } from "../components/WinkingHead";
+import { ReactiveMascot } from "../components/StarBurst";
 import styles from "../confidentialite.css?url";
 
 export const Route = createFileRoute("/confidentialite")({

@@ -44,6 +44,10 @@ try {
     await checkChoice(query.includes("autre") ? "autre" : "");
   }
   await page.emulateMedia({ reducedMotion: "no-preference" });
+  assert.deepEqual(
+    await service.locator("option").evaluateAll((options) => options.map((option) => option.value)),
+    ["", ...services.map(({ id }) => id), "donnees", "autre"],
+  );
   for (let index = 0; index < 3; index++) {
     await page.goto("/confidentialite");
     await page.locator('[data-paused="false"]').waitFor();
