@@ -243,7 +243,9 @@ try {
   await backToTop.waitFor();
   await page.setViewportSize({ width: 1440, height: 900 });
   await backToTop.waitFor({ state: "hidden" });
-  assert.equal(await page.locator("details[open]").count(), 1);
+  assert.equal(await page.locator(".policy details[open]").count(), 0);
+  await page.locator(".policy summary").first().click();
+  assert.equal(await page.locator(".policy details[open]").count(), 1);
   await button("Tout déplier").click();
   await button("Tout replier").waitFor();
   assert.equal(await page.locator("details[open]").count(), 4);

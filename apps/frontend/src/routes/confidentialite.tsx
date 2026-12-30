@@ -122,10 +122,9 @@ function Confidentialite() {
                 {expanded ? "Tout replier" : "Tout déplier"}
               </button>
             </div>
-            {sections.map(({ title, icon, text, detail }, index) => (
+            {sections.map(({ title, icon, text, detail }) => (
               <details
                 key={title}
-                open={index === 0}
                 onToggle={() => setExpanded(!list.current?.querySelector("details:not([open])"))}
               >
                 <summary>
