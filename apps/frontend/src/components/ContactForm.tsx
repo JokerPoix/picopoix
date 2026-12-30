@@ -1,6 +1,9 @@
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { services } from "../solutions";
 
+const sendError =
+  "Envoi non confirmé. Votre saisie est conservée. Réessayez ou écrivez à contact@picopoix.fr.";
+
 const errors = {
   service: "Choisissez le motif de votre demande.",
   name: "Indiquez un nom de 100 caractères maximum.",
@@ -23,11 +26,10 @@ async function loadGif(name: string) {
 
 type Props = {
   service: string;
-  privacy: () => void;
   fly?: (envelope: Envelope | null) => void;
 };
 
-export function ContactForm({ service, privacy, fly }: Props) {
+export function ContactForm({ service, fly }: Props) {
   const [invalid, setInvalid] = useState<Field[]>([]);
   const [count, setCount] = useState(0);
   const [status, setStatus] = useState("");
@@ -142,9 +144,7 @@ export function ContactForm({ service, privacy, fly }: Props) {
       setInvalid([]);
       setStatus("Merci, votre message a bien été envoyé.");
     } catch {
-      setStatus(
-        "Envoi non confirmé. Votre saisie est conservée. Réessayez ou écrivez à contact@picopoix.fr.",
-      );
+      setStatus(sendError);
     } finally {
       sending.current = false;
       setPending(false);
@@ -179,6 +179,7 @@ export function ContactForm({ service, privacy, fly }: Props) {
                 {title.replace(" & ", " et ")}
               </option>
             ))}
+            <option value="donnees">Mes données chez PicoPoix</option>
             <option value="autre">Autre demande</option>
           </select>
         </label>
@@ -231,12 +232,7 @@ export function ContactForm({ service, privacy, fly }: Props) {
         </div>
       </fieldset>
       <div className="request-bottom">
-        <small>
-          Nous utilisons vos coordonnées uniquement pour vous répondre.{" "}
-          <button type="button" aria-haspopup="dialog" onClick={privacy}>
-            Confidentialité
-          </button>
-        </small>
+        <small>Nous utilisons vos coordonnées uniquement pour vous répondre.</small>
         <button type="submit" className="send" disabled={pending}>
           Envoyer mon message
           <svg
@@ -253,7 +249,9 @@ export function ContactForm({ service, privacy, fly }: Props) {
           </svg>
         </button>
       </div>
-      <p role="status">{status}</p>
+      <p role="status" className={status === sendError ? "send-error" : undefined}>
+        {status}
+      </p>
     </form>
   );
 }

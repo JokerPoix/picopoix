@@ -169,11 +169,14 @@
 .request-bottom small {
   flex: 1 1 13rem;
 }
-.request-bottom button[type="button"] {
-  color: inherit;
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-  min-height: 1.75rem;
+.request .send-error {
+  color: #b11920;
+  font-size: calc(var(--s21) * var(--zoom));
+  font-weight: 700;
+  line-height: 1.35;
+  border-inline-start: var(--s5) solid currentColor;
+  padding-inline-start: var(--s13);
+  overflow-wrap: anywhere;
 }
 .send {
   background: var(--ink);

@@ -2,6 +2,20 @@ import { useEffect, useState } from "react";
 import { StarBurst } from "./StarBurst";
 
 export function WinkingHead({ paused }: { paused: boolean }) {
+  return (
+    <ReactiveMascot paused={paused}>
+      <image href="/mascottes/03-proposer.webp" x="-122" y="-122" width="244" height="244" />
+    </ReactiveMascot>
+  );
+}
+
+export function ReactiveMascot({
+  paused,
+  children,
+}: {
+  paused: boolean;
+  children: React.ReactNode;
+}) {
   const [burst, setBurst] = useState(0);
 
   useEffect(() => {
@@ -9,7 +23,14 @@ export function WinkingHead({ paused }: { paused: boolean }) {
       setBurst(0);
       return;
     }
-    const play = () => setBurst((count) => count + 1);
+    const play = (event: MouseEvent) => {
+      if (
+        event.target instanceof Element &&
+        event.target.closest(".privacy, dialog, [aria-haspopup]")
+      )
+        return;
+      setBurst((count) => count + 1);
+    };
     window.addEventListener("click", play, true);
     return () => window.removeEventListener("click", play, true);
   }, [paused]);
@@ -17,7 +38,7 @@ export function WinkingHead({ paused }: { paused: boolean }) {
   return (
     <g key={burst} className="winking-head">
       {!paused && burst > 0 && <StarBurst />}
-      <image href="/mascottes/03-proposer.webp" x="-122" y="-122" width="244" height="244" />
+      {children}
     </g>
   );
 }

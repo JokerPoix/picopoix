@@ -43,6 +43,19 @@ try {
     await page.goto(`/contact${query}`);
     await checkChoice(query.includes("autre") ? "autre" : "");
   }
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  for (let index = 0; index < 3; index++) {
+    await page.goto("/confidentialite");
+    await page.locator('[data-paused="false"]').waitFor();
+    await page.getByRole("button", { name: "Tout déplier" }).click();
+    const links = page.getByRole("link", { name: "contact@picopoix.fr" });
+    await links.nth(2).waitFor();
+    assert.equal(await links.count(), 3);
+    await links.nth(index).click();
+    await checkChoice("donnees");
+    assert.equal(await service.locator("option:checked").innerText(), "Mes données chez PicoPoix");
+  }
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/solutions");
   await page.locator("dialog#detail-audit").waitFor({ state: "attached" });
   for (const link of await page.locator(".overview .cta,.closing .cta").all())
@@ -79,15 +92,24 @@ try {
   await page.locator("#message:focus").waitFor();
   assert.equal(sent.length, 0);
   await message.fill("Besoin de sauvegardes");
-  await page.locator(".request-bottom button[type=button]").click();
-  await page.locator("dialog[open]").waitFor();
-  await page.keyboard.press("Escape");
+  assert.equal(await page.locator(".request").getByText("Confidentialité").count(), 0);
+  assert.equal(await page.locator("footer .privacy").getAttribute("href"), "/confidentialite");
   assert.equal(await service.inputValue(), "securite");
   assert.equal(await page.locator(".mail-flight").count(), 0);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.locator('[data-paused="true"]').waitFor();
   await submit.click();
   await status.filter({ hasText: "non confirmé" }).waitFor();
+  assert.ok(
+    await status.evaluate((el) => {
+      const css = getComputedStyle(el);
+      return (
+        css.color === "rgb(177, 25, 32)" &&
+        Number(css.fontWeight) >= 700 &&
+        parseFloat(css.fontSize) >= 21
+      );
+    }),
+  );
   assert.equal(await message.inputValue(), "Besoin de sauvegardes");
   await submit.click();
   await page.locator("#email:focus").waitFor();

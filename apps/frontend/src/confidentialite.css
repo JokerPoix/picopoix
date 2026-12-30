@@ -1,0 +1,211 @@
+.policy-page footer {
+  width: min(90%, 160rem);
+  margin-inline: auto;
+}
+.policy-page header {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+.policy-page .access {
+  grid-column: 3;
+}
+.policy-page a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+.policy-page .back-home {
+  justify-self: end;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.policy-page footer,
+.policy-heading,
+.policy-question {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--s13);
+  flex-wrap: wrap;
+}
+.policy-page footer {
+  border-top: 1px solid #ffedd52e;
+  padding-block: var(--s21);
+  font-size: calc(0.9rem * var(--zoom));
+}
+.policy-page main.policy {
+  grid-template-columns: 42% 52%;
+  gap: 6%;
+  justify-items: stretch;
+  text-align: left;
+  padding-block: clamp(var(--s13), 10svh - 4.5rem, var(--s55));
+}
+.policy h1 {
+  font-size: calc(clamp(var(--s34), 5.75cqw, var(--title-limit)) * var(--zoom));
+  letter-spacing: -0.05em;
+  line-height: 1.04;
+}
+.policy p {
+  margin: 0;
+  line-height: 1.53;
+  color: #e3d6c6;
+}
+.policy h1 + p {
+  margin-top: var(--s21);
+  max-width: 42ch;
+  font-size: calc(var(--lead) * var(--zoom));
+}
+.judge {
+  display: block;
+  overflow: visible;
+  width: min(100%, max(24rem, 63svh), 55rem);
+  margin: var(--s21) auto 0 0;
+}
+.judge .winking-head .burst {
+  transform: scale(0.75);
+  pointer-events: none;
+}
+.judge image {
+  filter: drop-shadow(0 0 1px var(--cream));
+}
+.policy-heading {
+  padding-bottom: var(--s8);
+  font-size: calc(0.9375rem * var(--zoom));
+}
+.policy-heading h2 {
+  margin: 0;
+  color: var(--gold);
+  text-transform: uppercase;
+  font-size: inherit;
+  letter-spacing: 0.14em;
+}
+.policy-heading button {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  min-height: var(--target);
+}
+.policy details,
+.policy-heading {
+  border-bottom: 1px solid #575348;
+}
+.policy summary {
+  display: flex;
+  align-items: center;
+  gap: 1.125rem;
+  min-height: clamp(4.5rem, 9.5svh, 8rem);
+  padding-block: 1.125rem;
+  cursor: pointer;
+  list-style: none;
+  text-wrap: balance;
+  font-size: calc(clamp(1.1875rem, 1.58vw, 2.125rem) * var(--zoom));
+  font-weight: 700;
+}
+.policy summary::-webkit-details-marker {
+  display: none;
+}
+.policy summary svg {
+  color: var(--gold);
+  flex: none;
+}
+.policy summary span {
+  display: grid;
+  place-items: center;
+  flex: none;
+  margin-left: auto;
+  border: 1px solid #766e62;
+  border-radius: 50%;
+  width: var(--s34);
+  height: var(--s34);
+  font-size: 1.4rem;
+  line-height: 1;
+}
+.policy summary span::before {
+  content: "+";
+}
+.policy details[open] span {
+  color: var(--ink);
+  background: var(--gold);
+  border-color: transparent;
+}
+.policy details[open] span::before {
+  content: "−";
+}
+.policy details div {
+  padding: 0 2.5rem 1.7rem 2.75rem;
+}
+.policy p + p {
+  margin-top: var(--s13);
+}
+.policy .policy-question {
+  justify-content: start;
+  margin-top: 2rem;
+  font-size: calc(1rem * var(--zoom));
+}
+.policy p a {
+  color: var(--gold);
+  font-weight: 700;
+}
+[data-contrast="true"] .policy p {
+  color: inherit;
+}
+@media (min-width: 120rem) {
+  .policy section {
+    font-size: calc(clamp(1.125rem, 0.95vw, 1.5rem) * var(--zoom));
+  }
+  .policy-heading,
+  .policy .policy-question {
+    font-size: 0.9em;
+  }
+}
+@media (height < 52rem) and (width > 51.25rem) {
+  .policy-page footer {
+    padding-block: var(--s8);
+  }
+  .policy summary {
+    min-height: 4rem;
+    padding-block: var(--s13);
+  }
+  .judge {
+    margin-top: var(--s8);
+  }
+}
+@media (max-width: 51.25rem) {
+  .policy-page footer {
+    width: min(90%, 35.375rem);
+  }
+  .policy-page header {
+    min-height: 4.625rem;
+    gap: var(--s8);
+    font-size: calc(0.9rem * var(--zoom));
+  }
+  .policy-page main.policy {
+    display: block;
+    padding-block: var(--s34);
+  }
+  .policy h1 {
+    font-size: calc(clamp(2.625rem, 12vw, 4rem) * var(--zoom));
+  }
+  .policy h1 + p {
+    font-size: inherit;
+  }
+  .judge {
+    width: min(100%, 24rem);
+    margin: var(--s13) auto var(--s21);
+  }
+  .policy-heading {
+    font-size: calc(0.8rem * var(--zoom));
+    gap: var(--s5);
+  }
+  .policy summary {
+    font-size: calc(1.125rem * var(--zoom));
+    min-height: 4.5rem;
+    gap: 0.625rem;
+  }
+  .policy details div {
+    padding: 0 0 var(--s21);
+  }
+}
+
+.policy-page a:hover,
+.policy-page summary:hover {
+  color: var(--gold);
+}

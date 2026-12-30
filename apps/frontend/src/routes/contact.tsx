@@ -6,11 +6,13 @@ import { WinkingHead } from "../components/WinkingHead";
 import stylesheet from "../contact.css?url";
 import { type Service, services } from "../solutions";
 
-type Search = { service?: Service["id"] | "autre" };
+type Search = { service?: Service["id"] | "donnees" | "autre" };
 export const Route = createFileRoute("/contact")({
   validateSearch: (search: Record<string, unknown>): Search => {
     const service =
-      search.service === "autre" ? "autre" : services.find(({ id }) => id === search.service)?.id;
+      search.service === "autre" || search.service === "donnees"
+        ? search.service
+        : services.find(({ id }) => id === search.service)?.id;
     return { service };
   },
   head: () => ({
@@ -35,7 +37,7 @@ function Contact() {
   const { service = "" } = Route.useSearch();
   return (
     <Site>
-      {(paused, privacy) => (
+      {(paused) => (
         <div className="contact">
           <div className="contact-lead">
             <div>
@@ -140,12 +142,7 @@ function Contact() {
               </svg>
             </div>
           </div>
-          <ContactForm
-            key={service}
-            service={service}
-            privacy={privacy}
-            fly={paused ? undefined : setEnvelope}
-          />
+          <ContactForm key={service} service={service} fly={paused ? undefined : setEnvelope} />
         </div>
       )}
     </Site>
