@@ -1,3 +1,5 @@
+import { useEffect, useState } from "react";
+
 const angles = [0, 23, 45, 70, 92, 113, 137, 156, 179, 201, 225, 251, 271, 295, 319, 341];
 
 export function StarBurst() {
@@ -15,6 +17,40 @@ export function StarBurst() {
           )}
         </g>
       ))}
+    </g>
+  );
+}
+
+export function ReactiveMascot({
+  paused,
+  children,
+}: {
+  paused: boolean;
+  children?: React.ReactNode;
+}) {
+  const [burst, setBurst] = useState(0);
+
+  useEffect(() => {
+    if (paused) {
+      setBurst(0);
+      return;
+    }
+    const play = (event: MouseEvent) => {
+      if (
+        event.target instanceof Element &&
+        event.target.closest(".privacy, dialog, [aria-haspopup]")
+      )
+        return;
+      setBurst((count) => count + 1);
+    };
+    window.addEventListener("click", play, true);
+    return () => window.removeEventListener("click", play, true);
+  }, [paused]);
+
+  return (
+    <g key={burst} className={children ? "winking-head" : undefined}>
+      {!paused && burst > 0 && <StarBurst />}
+      {children}
     </g>
   );
 }

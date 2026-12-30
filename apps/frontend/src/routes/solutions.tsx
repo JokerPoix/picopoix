@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { catalog } from "../catalog";
 import { Site } from "../components/Site";
 import { Solutions } from "../components/Solutions";
-import { services } from "../solutions";
 import stylesheet from "../solutions.css?url";
 
 const title = "Solutions informatiques pour PME à Montpellier | PicoPoix";
@@ -31,7 +31,7 @@ export const Route = createFileRoute("/solutions")({
           "@context": "https://schema.org",
           "@type": "ItemList",
           name: "Les solutions PicoPoix",
-          itemListElement: services.map(({ title, id }, index) => ({
+          itemListElement: Object.values(catalog).map(({ title, id }, index) => ({
             "@type": "ListItem",
             position: index + 1,
             name: title,

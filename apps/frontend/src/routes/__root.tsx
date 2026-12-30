@@ -1,4 +1,3 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   createRootRoute,
   HeadContent,
@@ -6,7 +5,7 @@ import {
   Scripts,
   useRouterState,
 } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { Site } from "../components/Site";
 import stylesheet from "../styles.css?url";
 
@@ -36,14 +35,13 @@ function Root({ children }: { children: React.ReactNode }) {
     }
     previous.current = path;
   }, [path]);
-  const [client] = useState(() => new QueryClient());
   return (
     <html lang="fr">
       <head>
         <HeadContent />
       </head>
       <body>
-        <QueryClientProvider client={client}>{children}</QueryClientProvider>
+        {children}
         <Scripts />
       </body>
     </html>

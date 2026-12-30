@@ -1,8 +1,9 @@
+import { catalog } from "./catalog.ts";
+
 export const services = [
   {
-    id: "audit",
+    ...catalog.audit,
     contact: "Parlons de votre audit",
-    title: "Audit & conseil informatique",
     headline: "Comprendre avant d’investir.",
     description:
       "Identifions ensemble vos besoins, les limites de vos équipements et les dépenses que vous pourriez éviter.",
@@ -21,9 +22,8 @@ export const services = [
     ],
   },
   {
-    id: "materiel",
+    ...catalog.materiel,
     contact: "Parlons de votre matériel",
-    title: "Matériel & maintenance",
     headline: "Donnez une seconde vie à votre informatique.",
     description:
       "Des équipements adaptés et entretenus pour travailler dans de bonnes conditions au quotidien.",
@@ -43,9 +43,8 @@ export const services = [
     ],
   },
   {
-    id: "developpement",
+    ...catalog.developpement,
     contact: "Parlons de votre application",
-    title: "Développement web & logiciel",
     headline: "Des outils conçus autour de votre métier.",
     description:
       "De votre présence en ligne à vos applications internes, PicoPoix développe des solutions adaptées à votre activité.",
@@ -65,9 +64,8 @@ export const services = [
     ],
   },
   {
-    id: "automatisation",
+    ...catalog.automatisation,
     contact: "Parlons de vos processus",
-    title: "IA & automatisation",
     headline: "Moins de tâches répétitives, plus de temps pour votre métier.",
     description:
       "Identifions les tâches qui peuvent être automatisées pour simplifier votre quotidien.",
@@ -87,9 +85,8 @@ export const services = [
     ],
   },
   {
-    id: "infrastructure",
+    ...catalog.infrastructure,
     contact: "Parlons de votre infrastructure",
-    title: "Infrastructure & cloud",
     headline: "Des fondations solides pour votre activité.",
     description:
       "Organisez vos outils, vos fichiers et vos ressources informatiques pour faciliter le travail de vos équipes.",
@@ -109,9 +106,8 @@ export const services = [
     ],
   },
   {
-    id: "securite",
+    ...catalog.securite,
     contact: "Parlons de vos sauvegardes",
-    title: "Sécurité & sauvegardes",
     headline: "Anticiper les incidents pour mieux protéger votre activité.",
     description:
       "Mettons en place des mesures de protection adaptées à votre organisation et à vos données.",

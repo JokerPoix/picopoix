@@ -130,10 +130,32 @@ try {
   await page.locator("#welcome[open]").waitFor({ state: "detached" });
   await page.locator('[data-paused="false"]').waitFor();
   await audit("Accueil");
+  await page.locator("h1").dispatchEvent("click");
+  await page.locator(".orbit .burst").waitFor({ state: "attached" });
+  await page.locator(".logo").hover();
+  assert.equal(
+    await page.locator(".sprout").evaluate((el) => getComputedStyle(el).animationName),
+    "sprout",
+  );
   const wake = page.locator(".wake");
   await wake.waitFor();
   await page.mouse.move(150, 200);
   await page.mouse.move(550, 300, { steps: 20 });
+  const gaze = await page.locator(".pupils").evaluate(async (eyes) => {
+    const read = () => parseFloat(getComputedStyle(eyes).translate);
+    const left = read();
+    for (const x of [0, innerWidth]) {
+      window.dispatchEvent(
+        new PointerEvent("pointermove", { pointerType: "mouse", clientX: x, clientY: 300 }),
+      );
+    }
+    await new Promise(requestAnimationFrame);
+    return [left, read()];
+  });
+  assert.ok(
+    gaze[0] < 0 && gaze[1] > 0,
+    "Les yeux suivent la dernière position dès la prochaine image",
+  );
   for (const visible of [true, false]) {
     await page.waitForFunction((expected) => {
       const canvas = document.querySelector(".wake");
