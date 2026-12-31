@@ -47,6 +47,7 @@ final class ContactController
             return $this->error(413);
         }
 
+        // En production, Caddy remplace X-Real-IP par l’adresse de la connexion entrante.
         $ip = 'prod' === $this->environment ? $request->headers->get('X-Real-IP') : $request->getClientIp();
         $limit = $this->limiter->create(hash('sha256', $ip ?? 'unknown'))->consume();
         if (!$limit->isAccepted()) {
@@ -89,6 +90,7 @@ final class ContactController
         }
         $body .= "E-mail : $email\n\n".trim($message);
         try {
+            // Garder la boîte OVH comme expéditeur et diriger les réponses vers le prospect.
             $mail = (new Email())
                 ->from(self::MAILBOX)
                 ->to(self::MAILBOX)
