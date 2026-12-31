@@ -35,6 +35,14 @@ export function ContactForm({ service, fly }: Props) {
   const [status, setStatus] = useState("");
   const [pending, setPending] = useState(false);
   const sending = useRef(false);
+  const focusAfterSubmit = useRef<HTMLElement | null>(null);
+
+  // Après une erreur serveur, attendre que React réactive les champs avant de déplacer le focus.
+  useEffect(() => {
+    if (pending || !invalid.length) return;
+    focusAfterSubmit.current?.focus();
+    focusAfterSubmit.current = null;
+  }, [invalid, pending]);
 
   useEffect(() => () => fly?.(null), [fly]);
 
@@ -106,9 +114,7 @@ export function ContactForm({ service, fly }: Props) {
     function showErrors(list: Field[]) {
       setInvalid(list);
       setStatus("Vérifiez les champs signalés.");
-      requestAnimationFrame(() =>
-        form.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus(),
-      );
+      focusAfterSubmit.current = list[0] ? form.querySelector<HTMLElement>(`#${list[0]}`) : null;
     }
     if (bad.length) {
       showErrors(bad);

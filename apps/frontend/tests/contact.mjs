@@ -61,7 +61,7 @@ try {
   }
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/solutions");
-  await page.locator("dialog#detail-audit").waitFor({ state: "attached" });
+  await page.locator(".offer-mascot").waitFor();
   for (const link of await page.locator(".overview .cta,.closing .cta").all())
     assert.equal(await link.getAttribute("href"), "/contact");
   for (const { id } of services) {
@@ -164,7 +164,7 @@ try {
   await checkChoice("");
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/solutions");
-  await page.locator("dialog#detail-audit").waitFor({ state: "attached" });
+  await page.locator(".offer-mascot").waitFor();
   await soil.scrollIntoViewIfNeeded();
   assert.equal(await animated.count(), 0);
   await soil.click();

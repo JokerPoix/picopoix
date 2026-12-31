@@ -363,7 +363,23 @@ try {
         `Intro à ${width}px`,
       );
     }
-    const columns = width >= 1024 ? 3 : width >= 768 ? 2 : 1;
+    if (width >= 1024) {
+      const mascot = page.locator(".offer-mascot");
+      await mascot.waitFor();
+      await mascot.scrollIntoViewIfNeeded();
+      await mascot.evaluate((img) => img.decode());
+      const right = await mascot.boundingBox();
+      const rows = await page
+        .locator(".offer")
+        .evaluateAll((items) => items.map((item) => item.getBoundingClientRect().toJSON()));
+      assert.equal(rows.length, 6);
+      for (const [index, row] of rows.entries()) {
+        assert.ok(row.right < right.x && row.x === rows[0].x);
+        if (index) assert.ok(Math.abs(row.top - rows[index - 1].bottom - 13) < 1);
+      }
+      continue;
+    }
+    const columns = width >= 768 ? 2 : 1;
     const boxes = await page.locator(".offer").evaluateAll((cards) =>
       cards.map((card) => {
         const rect = card.getBoundingClientRect();
@@ -393,6 +409,8 @@ try {
     [375, 812],
     [390, 844],
     [768, 1024],
+    [847, 900],
+    [848, 900],
     [1024, 680],
     [1366, 625],
     [1440, 900],
@@ -401,41 +419,28 @@ try {
     for (const trigger of await page.locator(".offer button").all()) {
       const id = await trigger.getAttribute("id");
       const panel = page.locator(`#detail-${id}`);
+      const sign = trigger.locator("span");
+      assert.equal(await sign.textContent(), "+");
       const before = await trigger.evaluate((el) => {
         el.scrollIntoView({ block: "center" });
         return scrollY;
       });
       await trigger.click();
       await panel.waitFor();
-      await page.waitForFunction(
-        () =>
-          document.querySelector("dialog.details[open]") ||
-          document.querySelector("section.details:not([hidden])")?.getBoundingClientRect().bottom <=
-            innerHeight + 1,
-      );
-      assert.ok(
-        await panel.evaluate((el) => {
-          const box = el.getBoundingClientRect();
-          return (
-            box.top >=
-              (el.matches("dialog")
-                ? 0
-                : document.querySelector("header").getBoundingClientRect().bottom) &&
-            box.bottom <= innerHeight + 1 &&
-            el.scrollWidth <= el.clientWidth + 1 &&
-            el.scrollHeight <= el.clientHeight + 1
-          );
-        }),
-        `${id} à ${width} × ${height}`,
-      );
-      if (width >= 1024) {
+      assert.equal(await sign.textContent(), "−");
+      if (width >= 848) {
+        await panel.locator(".close").waitFor();
+        assert.equal(await page.locator(".offer-mascot").count(), 0);
+        const box = await panel.boundingBox();
+        const row = await trigger.boundingBox();
+        assert.ok(box.x >= row.x + row.width && box.x + box.width <= width);
+        assert.equal(await trigger.getAttribute("aria-expanded"), "true");
         assert.equal(
           await page.evaluate(() => scrollY),
           before,
           `Défilement à l’ouverture de ${id} (${width} × ${height})`,
         );
         await key("Escape");
-        // Échap masque la modale avant le traitement de l’événement close par le routeur.
         await page.waitForFunction((id) => {
           const button = document.getElementById(id);
           return (
@@ -450,6 +455,24 @@ try {
           `Défilement à la fermeture de ${id} (${width} × ${height})`,
         );
       } else {
+        await page.waitForFunction(
+          () =>
+            document.querySelector("section.details:not([hidden])")?.getBoundingClientRect()
+              .bottom <=
+            innerHeight + 1,
+        );
+        assert.ok(
+          await panel.evaluate((el) => {
+            const box = el.getBoundingClientRect();
+            return (
+              box.top >= document.querySelector("header").getBoundingClientRect().bottom &&
+              box.bottom <= innerHeight + 1 &&
+              el.scrollWidth <= el.clientWidth + 1 &&
+              el.scrollHeight <= el.clientHeight + 1
+            );
+          }),
+          `${id} à ${width} × ${height}`,
+        );
         await panel.locator("summary").click();
         await panel.locator("ul").waitFor();
         await trigger.click();
@@ -471,7 +494,11 @@ try {
   await page.locator("#detail-audit").waitFor({ state: "hidden" });
   await page.goForward();
   await page.locator("#detail-audit").waitFor();
-  await page.locator("#detail-audit .close").click();
+  await page.locator("#materiel").click();
+  await page.locator("#detail-materiel").waitFor();
+  assert.equal(await page.locator("#audit").getAttribute("aria-expanded"), "false");
+  await page.locator("#detail-materiel .close").click();
+  await page.locator(".offer-mascot").waitFor();
   await page.locator("#detail-audit").waitFor({ state: "hidden" });
   for (const question of await page.locator(".question").all()) {
     await question.locator("button").press("Space");
@@ -484,7 +511,7 @@ try {
   await page.locator("#materiel").click();
   await page.locator("section#detail-materiel").waitFor();
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.locator("dialog#detail-materiel[open]").waitFor();
+  await page.locator("#detail-materiel .close").waitFor();
   await key("Escape");
   await page.waitForFunction(
     () =>

@@ -75,6 +75,7 @@ activate() {
   return 1
 }
 
+# Garder la version courante disponible pour le repli tant que le contrôle HTTPS échoue.
 if ! activate; then
   echo "Échec de la mise en service." >&2
   if [[ -s $current ]]; then

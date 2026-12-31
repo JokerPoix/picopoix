@@ -1,4 +1,4 @@
-import { services, problems } from "../solutions.ts";
+import { problems, services } from "../solutions.ts";
 import type { getAnalyticsConfig } from "./analytics.ts";
 
 type Config = ReturnType<typeof getAnalyticsConfig>;
@@ -62,6 +62,7 @@ export function createViewCounter(config: Config, send: typeof fetch = fetch) {
         },
       }),
     ).flat();
+    // Détacher le lot avant le premier await pour conserver les visites reçues pendant l’envoi.
     totals.clear();
     const count = total;
     total = 0;

@@ -1,6 +1,6 @@
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { Fragment, useEffect, useRef, useState } from "react";
-import { problems, services, steps, type Service } from "../solutions";
+import { problems, type Service, services, steps } from "../solutions";
 import { Friend, Tool } from "./Garden";
 import { Orbit } from "./Orbit";
 
@@ -135,9 +135,7 @@ export function Solutions({ paused }: { paused: boolean }) {
               >
                 <img src={image} alt="" width={512} height={512} loading="lazy" />
               </button>
-              <h3>
-                <span>0{i + 1}</span> {title}
-              </h3>
+              <h3>{title}</h3>
               <p>{body}</p>
             </li>
           ))}
@@ -217,6 +215,7 @@ function Closing({ paused }: { paused: boolean }) {
 
 function Offers({ paused }: { paused: boolean }) {
   const hash = useLocation({ select: (l) => l.hash });
+  const initialHash = useRef(hash);
   const navigate = useNavigate();
   const [desktop, setDesktop] = useState(false);
   const [selected, setSelected] = useState<Service>();
@@ -235,21 +234,13 @@ function Offers({ paused }: { paused: boolean }) {
     const trigger = document.getElementById(selected.id);
     const detail = document.getElementById(`detail-${selected.id}`);
     trigger?.focus({ preventScroll: true });
-    if (desktop && detail instanceof HTMLDialogElement) {
-      detail.showModal();
-      return () => {
-        detail.close();
-        // Une rotation de l’écran peut avoir déplacé la carte pendant la lecture.
-        if (trigger && document.activeElement === trigger) {
-          const box = trigger.getBoundingClientRect();
-          const header = document.querySelector("header");
-          if (
-            box.top < (header?.getBoundingClientRect().bottom ?? 0) ||
-            box.bottom > window.innerHeight
-          )
-            trigger.scrollIntoView({ block: "nearest" });
-        }
-      };
+    // Sur ordinateur, seul un lien direct doit faire défiler la page jusqu’à la fiche.
+    const direct = initialHash.current === selected.id;
+    initialHash.current = "";
+    if (desktop) {
+      if (!direct || !detail) return;
+      const frame = requestAnimationFrame(() => detail.scrollIntoView({ block: "start" }));
+      return () => cancelAnimationFrame(frame);
     }
     if (trigger && detail) {
       // Attendre que le navigateur restaure la position lors d’un retour dans l’historique.
@@ -266,11 +257,17 @@ function Offers({ paused }: { paused: boolean }) {
     }
   }, [selected, desktop, paused]);
 
+  function close() {
+    if (selected) document.getElementById(selected.id)?.focus({ preventScroll: true });
+    toggle("");
+  }
+  function handleEscape(event: React.KeyboardEvent) {
+    if (selected && event.key === "Escape") close();
+  }
   function toggle(id: Service["id"] | "") {
     if (id) track("solutions_service_open", id);
     void navigate({ to: "/solutions", hash: id, resetScroll: false, hashScrollIntoView: false });
   }
-  const Surface = desktop ? "dialog" : "section";
   return (
     <section className="offers">
       <h2 id="prestations" tabIndex={-1}>
@@ -306,32 +303,25 @@ function Offers({ paused }: { paused: boolean }) {
                   aria-controls={`detail-${id}`}
                   aria-label={`${open ? "Refermer" : "Afficher"} les détails — ${title}`}
                   aria-describedby={`summary-${id}`}
-                  aria-haspopup={desktop ? "dialog" : undefined}
+                  onKeyDown={handleEscape}
                   onClick={() => toggle(open ? "" : id)}
                 >
                   <span aria-hidden="true">{open ? "−" : "+"}</span>
                 </button>
               </article>
-              <Surface
+              <section
                 className="details"
                 id={`detail-${id}`}
-                hidden={!desktop && !open}
+                hidden={!open}
                 aria-labelledby={`title-${id}`}
-                {...(desktop
-                  ? {
-                      closedby: "any",
-                      onClose: (event: React.SyntheticEvent<HTMLDialogElement>) => {
-                        if (open && !event.currentTarget.open) toggle("");
-                      },
-                    }
-                  : {})}
               >
                 {desktop && (
                   <button
                     type="button"
                     className="close"
                     aria-label="Fermer la fiche"
-                    onClick={() => toggle("")}
+                    onClick={close}
+                    onKeyDown={handleEscape}
                   >
                     ×
                   </button>
@@ -341,6 +331,7 @@ function Offers({ paused }: { paused: boolean }) {
                     {title}
                   </p>
                   <h3>{headline}</h3>
+                  {desktop && <p>{description}</p>}
                   <p>{example}</p>
                 </div>
                 {desktop ? (
@@ -355,14 +346,25 @@ function Offers({ paused }: { paused: boolean }) {
                   className="cta"
                   to="/contact"
                   search={{ service: id }}
+                  onKeyDown={handleEscape}
                   onClick={() => track("solutions_service_contact", id)}
                 >
                   {service.contact} ↗
                 </Link>
-              </Surface>
+              </section>
             </Fragment>
           );
         })}
+        {desktop && !selected && (
+          <img
+            className="offer-mascot"
+            src="/mascottes/lecture.png"
+            alt=""
+            width="1105"
+            height="1424"
+            loading="lazy"
+          />
+        )}
       </div>
     </section>
   );
