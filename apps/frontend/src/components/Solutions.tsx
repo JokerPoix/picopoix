@@ -356,14 +356,25 @@ function Offers({ paused }: { paused: boolean }) {
           );
         })}
         {desktop && !selected && (
-          <img
-            className="offer-mascot"
-            src="/mascottes/lecture.png"
-            alt=""
-            width="1105"
-            height="1424"
-            loading="lazy"
-          />
+          <>
+            <img
+              className="offer-mascot"
+              src="/mascottes/lecture.png"
+              alt=""
+              width="1105"
+              height="1424"
+              loading="lazy"
+            />
+            <svg aria-hidden="true" viewBox="0 0 1105 1424">
+              <path
+                d="M732 485 C809 515 827 629 770 685 M747 515 C783 548 797 615 771 656"
+                fill="none"
+                stroke="white"
+                strokeLinecap="round"
+                vectorEffect="non-scaling-stroke"
+              />
+            </svg>
+          </>
         )}
       </div>
     </section>
