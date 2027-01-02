@@ -378,9 +378,10 @@ section.details summary {
   .offer-mascot {
     place-self: center;
     width: 100%;
-    height: 100%;
-    max-height: clamp(24rem, 32cqw, 29rem);
+    height: clamp(24rem, 40cqw, 36rem);
+    margin-block: calc(-1 * var(--s34)) calc(-1 * var(--s89));
     object-fit: contain;
+    transform: scaleX(-1);
   }
   .offer-grid .details:where(:not([hidden])) {
     position: relative;
