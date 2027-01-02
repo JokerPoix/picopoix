@@ -371,12 +371,14 @@ section.details summary {
     outline: 1px solid currentColor;
     outline-offset: -3px;
   }
-  .offer-mascot,
   .offer-grid .details:where(:not([hidden])) {
     grid-area: 1 / 2 / -1;
   }
-  .offer-mascot {
+  .offer-mascot,
+  .offer-mascot + svg {
+    grid-area: 1 / 2 / -1;
     place-self: center;
+    pointer-events: none;
     width: 100%;
     height: clamp(24rem, 40cqw, 36rem);
     margin-block: calc(-1 * var(--s34)) calc(-1 * var(--s89));
